@@ -1,0 +1,34 @@
+<!-- Cấu hình Label Studio cho nhãn đãi ngộ (cấp câu, đa nhãn). Hướng dẫn: annotation/guideline_dai_ngo.md
+     Chọn mọi nhóm áp dụng cho câu. Không nhóm nào áp dụng (kể cả câu mô tả công việc) thì chọn "khong_co".
+     Không bỏ trống, trừ câu tick "câu cụt hoặc tiêu đề" (khi đó để trống nhóm). Ô nhóm không đặt required
+     để câu loại này vẫn Submit được.
+     Không hiện gợi ý từ khóa. Không dùng màu nền cố định để tương thích chế độ Dark. -->
+<View>
+  <Header value="Câu này nhắc tới đãi ngộ nào công ty cung cấp? (xem guideline_dai_ngo.md)"/>
+
+  <View style="padding: 0.8em; border: 1px solid #888; border-radius: 6px; font-size: 1.15em">
+    <Text name="text" value="$text"/>
+  </View>
+  <Text name="ctx" value="Nguồn: $nguon · mục của tin: $section"/>
+
+  <Choices name="dai_ngo" toName="text" choice="multiple" showInline="false">
+    <Choice value="thuong" hotkey="1"/>
+    <Choice value="bao_hiem" hotkey="2"/>
+    <Choice value="nghi_phep_team" hotkey="3"/>
+    <Choice value="dao_tao" hotkey="4"/>
+    <Choice value="phu_cap" hotkey="5"/>
+    <Choice value="luong" hotkey="6"/>
+    <Choice value="thiet_bi" hotkey="7"/>
+    <Choice value="can_bang_cuoc_song" hotkey="8"/>
+    <Choice value="thang_tien" hotkey="9"/>
+    <Choice value="moi_truong_van_hoa" hotkey="z"/>
+    <Choice value="phuc_loi_khac" hotkey="x"/>
+    <Choice value="khong_co" hotkey="-"/>
+  </Choices>
+
+  <Choices name="flag" toName="text" choice="single" showInline="true">
+    <Choice value="khó / cần bàn"/>
+    <Choice value="câu cụt hoặc tiêu đề (không đủ nghĩa)"/>
+  </Choices>
+  <TextArea name="comment" toName="text" placeholder="Ghi chú (không bắt buộc)" rows="1"/>
+</View>
