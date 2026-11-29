@@ -143,11 +143,15 @@ WIDTHS = {
 }
 
 
-def write_sheet(rows: list[dict], path: Path) -> None:
+def write_sheet(
+    rows: list[dict], path: Path, widths: dict[str, int] | None = None, notes: list[str] | None = None
+) -> None:
+    """notes: các dòng hướng dẫn, ghi vào trang thứ hai "huong_dan"."""
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font
     from openpyxl.worksheet.datavalidation import DataValidation
 
+    widths = {**WIDTHS, **(widths or {})}
     wb = Workbook()
     ws = wb.active
     ws.title = "cham"
@@ -157,7 +161,7 @@ def write_sheet(rows: list[dict], path: Path) -> None:
         ws.append(["" if r[c] is None else str(r[c]) for c in cols])
     for i, c in enumerate(cols, 1):
         letter = ws.cell(1, i).column_letter
-        ws.column_dimensions[letter].width = WIDTHS.get(c, 15)
+        ws.column_dimensions[letter].width = widths.get(c, 15)
         ws.cell(1, i).font = Font(bold=True)
         for cell in ws[letter][1:]:
             cell.data_type = "s"  # luôn là chữ, không phải công thức hay số
@@ -168,6 +172,13 @@ def write_sheet(rows: list[dict], path: Path) -> None:
     ws.add_data_validation(dv)
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = ws.dimensions
+    if notes:
+        guide = wb.create_sheet("huong_dan")
+        guide.column_dimensions["A"].width = 120
+        for line in notes:
+            guide.append([line])
+            guide.cell(guide.max_row, 1).data_type = "s"
+            guide.cell(guide.max_row, 1).alignment = Alignment(wrap_text=True)
     wb.save(path)
 
 
