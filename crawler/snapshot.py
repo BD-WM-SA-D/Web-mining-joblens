@@ -49,6 +49,7 @@ def load_messages(files: list[Path]) -> pd.DataFrame:
                 "skill_tags": p.get("skill_tags") or [],
                 "description": p.get("description"),
                 "requirements_text": p.get("requirements"),
+                "benefits": p.get("benefits"),
             }
     return pd.DataFrame(list(rows.values())).sort_values(
         "source_job_id", key=lambda s: s.astype(int), ignore_index=True

@@ -154,6 +154,56 @@ def test_bootstrap_delta_zero_for_same_predictions():
     assert bootstrap_delta(rows, preds, preds, reps=50) == (0.0, 0.0)
 
 
+# ---------- job batch ----------
+
+
+def test_benefit_extractor_rows_follow_contract():
+    from batch.benefit_extractor import extract
+
+    job = {
+        "job_uid": "u1",
+        "benefits": "Quyền lợi của bạn:\n- Thưởng tháng 13 và bảo hiểm sức khỏe\n- Liên hệ hr@congty.vn hoặc 0912345678 để hỏi lương",
+        "description": "Viết API cho hệ thống thanh toán\nLàm việc hybrid 2 ngày mỗi tuần",
+    }
+    assert {r["field"] for r in extract([job], stub=False, run_id="r1")} == {"benefits"}  # mặc định
+    rows = extract([job], stub=False, run_id="r1", fields=("benefits", "description"))
+    got = {(r["field"], r["sentence_index"], r["benefit_group"]) for r in rows}
+    assert got == {
+        ("benefits", 1, "bao_hiem"),
+        ("benefits", 1, "thuong"),
+        ("benefits", 2, "luong"),
+        ("description", 1, "can_bang_cuoc_song"),
+    }  # tiêu đề "Quyền lợi:" bị bỏ nhưng vẫn giữ chỗ trong chỉ số câu
+    cols = {"job_uid", "benefit_group", "field", "sentence_index", "sentence_text", "confidence"}
+    assert all(cols | {"extractor_version", "run_id"} == set(r) for r in rows)
+    pii = next(r["sentence_text"] for r in rows if r["benefit_group"] == "luong")
+    assert "hr@congty.vn" not in pii and "0912345678" not in pii
+    keys = [(r["job_uid"], r["field"], r["sentence_index"], r["benefit_group"]) for r in rows]
+    assert len(keys) == len(set(keys))  # khóa chính không trùng
+
+
+def test_benefit_extractor_skips_description_copy_of_benefits():
+    from batch.benefit_extractor import extract
+
+    job = {"job_uid": "u3", "benefits": "Thưởng tháng 13 hằng năm", "description": "Thưởng tháng 13 hằng năm"}
+    rows = extract([job], stub=False, run_id="r", fields=("benefits", "description"))
+    assert [r["field"] for r in rows] == ["benefits"]
+
+
+def test_parse_fields_rejects_unknown():
+    from batch.benefit_extractor import parse_fields
+
+    assert parse_fields("benefits, description") == ("benefits", "description")
+    with pytest.raises(SystemExit):
+        parse_fields("requirements")
+
+
+def test_benefit_extractor_handles_missing_fields():
+    from batch.benefit_extractor import extract
+
+    assert extract([{"job_uid": "u2", "benefits": None}], stub=True, run_id="r") == []
+
+
 # ---------- rút mẫu ----------
 
 
