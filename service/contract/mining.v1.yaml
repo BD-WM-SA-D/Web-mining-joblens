@@ -2,15 +2,17 @@
 # Hợp đồng API dịch vụ khai phá trực tuyến (UC004, UC012, UC013) – ADR 0002. status: draft.
 # Repo cung cấp: Web-mining-joblens (image mining-service + image stub; BD triển khai trên K8s).
 # Repo gọi: PTTKHT-joblens (app). Khi không có JOBLENS_MINING_URL hoặc dịch vụ lỗi/quá 3 giây, app lùi về
-# trích bằng từ điển (gold.dim_skill.aliases) và gợi ý bằng đếm kỹ năng trùng (silver.job_skills).
+# trích bằng từ điển (gold.dim_skill.aliases) và gợi ý bằng đếm kỹ năng trùng (silver.job_skills); khi lùi,
+# preferred_benefits bị bỏ qua (app có thể tự ưu tiên tin có nhóm đó trong silver.job_benefits nếu muốn).
+# 0.2.0 (thêm, không phá): preferred_benefits trong RecommendRequest, matched_benefits trong từng item.
 openapi: 3.1.0
 info:
   title: JobLens Mining API
-  version: 0.1.0
+  version: 0.2.0
   description: >-
-    Trích kỹ năng từ văn bản người dùng (WM2) và gợi ý việc làm từ danh sách kỹ năng (WM5, content-based).
-    Dịch vụ không lưu văn bản đầu vào, không ghi log nội dung văn bản (ADR 0002, quyết định 3).
-    Chỉ trả job_uid và điểm; app tự lấy chi tiết tin từ silver.job_postings.
+    Trích kỹ năng từ văn bản người dùng (WM2) và gợi ý việc làm từ danh sách kỹ năng, có thể kèm nguyện vọng về
+    đãi ngộ (WM5, content-based). Dịch vụ không lưu văn bản đầu vào, không ghi log nội dung văn bản (ADR 0002,
+    quyết định 3). Chỉ trả job_uid, điểm và câu giải thích ngắn; app tự lấy chi tiết tin từ silver.job_postings.
 servers:
   - url: "{JOBLENS_MINING_URL}"
     variables:
@@ -102,6 +104,29 @@ components:
         k: { type: integer, minimum: 1, maximum: 50, default: 10 }
         location_codes: { type: array, items: { type: string }, description: Mã tỉnh (gold.dim_location) }
         level_code: { type: string }
+        preferred_benefits:
+          type: array
+          maxItems: 5
+          uniqueItems: true
+          description: >-
+            Nguyện vọng về đãi ngộ, theo nhóm của silver.job_benefits. Không bắt buộc; bỏ trống thì gợi ý chỉ theo kỹ
+            năng như 0.1.0. Có giá trị thì tin hợp kỹ năng mà có các nhóm này được xếp lên trước; tin không hợp kỹ
+            năng không được đưa lên chỉ nhờ đãi ngộ. Nên cho người dùng chọn trong can_bang_cuoc_song, thiet_bi,
+            thang_tien, phu_cap, dao_tao: các nhóm còn lại có ở phần lớn tin nên gần như không đổi thứ hạng.
+          items:
+            type: string
+            enum:
+              - luong
+              - thuong
+              - bao_hiem
+              - nghi_phep_team
+              - dao_tao
+              - phu_cap
+              - thiet_bi
+              - can_bang_cuoc_song
+              - thang_tien
+              - moi_truong_van_hoa
+              - phuc_loi_khac
     RecommendResponse:
       type: object
       required: [items, strategy, model_version]
@@ -116,6 +141,17 @@ components:
               score: { type: number }
               matched_skill_ids: { type: array, items: { type: string } }
               missing_skill_ids: { type: array, items: { type: string }, description: Kỹ năng tin yêu cầu mà hồ sơ chưa có }
+              matched_benefits:
+                type: array
+                description: >-
+                  Các nguyện vọng trong preferred_benefits mà tin có, mỗi nhóm kèm một câu trong mục quyền lợi của tin
+                  làm lý do (đã che email, số điện thoại). Rỗng hoặc không có khi request không gửi preferred_benefits.
+                items:
+                  type: object
+                  required: [benefit_group, evidence]
+                  properties:
+                    benefit_group: { type: string, description: Một giá trị của preferred_benefits }
+                    evidence: { type: string, description: "Ví dụ: Làm việc hybrid 2 ngày mỗi tuần" }
         strategy: { type: string, enum: [content_based, popularity, stub] }
         model_version: { type: string }
     Health:

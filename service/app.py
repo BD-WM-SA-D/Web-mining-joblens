@@ -6,11 +6,15 @@
 - POST /v1/skills:extract – trích kỹ năng bằng từ điển alias (baseline WM2). Đặt `JOBLENS_MINING_SKILL_MODEL`
   (thư mục model PhoBERT, cùng model với image skill-extractor) thì dùng PhoBERT trên CPU; span được tra từ điển
   để ra skill_id, không có thì `joblens:<slug>`. Cần nhóm `ml`.
-- POST /v1/recommend – đếm kỹ năng trùng với chỉ mục tin (service/index.py).
+- POST /v1/recommend – đếm kỹ năng trùng với chỉ mục tin (service/index.py). Có `preferred_benefits` thì xếp lại
+  bằng `recsys.preference.rerank` (điểm kỹ năng chuẩn hóa + 0,3 × tỉ lệ nguyện vọng tin có, chỉ cho tin có kỹ
+  năng trùng) và trả `matched_benefits` (nhóm khớp kèm một câu trong mục quyền lợi của tin). Công thức xếp lại
+  được chấm tay trên nền TF-IDF; ở đây nền là đếm kỹ năng trùng, chưa chấm riêng.
 - GET /health – "degraded" khi chưa có chỉ mục gợi ý.
 
 Không lưu và không ghi log văn bản đầu vào (ADR 0002, quyết định 3).
-Chưa làm: lọc location_codes / level_code (chưa có ánh xạ tỉnh sang gold.dim_location), gộp theo dup_group_id (chờ WM1).
+Chưa làm: lọc location_codes / level_code (chưa có ánh xạ tỉnh sang gold.dim_location). Không gộp theo
+dup_group_id: hệ thống đã bỏ bước phát hiện tin trùng.
 """
 
 from __future__ import annotations
@@ -18,13 +22,15 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from recsys.preference import rerank
 from service.skills import DICT_CONFIDENCE, SkillCatalog, slug
 
 MODEL_CONFIDENCE = 0.8  # như image skill-extractor: mức cố định, không phải xác suất
@@ -33,7 +39,7 @@ STUB_VERSION = "stub-dict-alias"
 MODEL_DIR = os.environ.get("JOBLENS_MINING_SKILL_MODEL")
 INDEX_PATH = Path(os.environ.get("JOBLENS_MINING_INDEX", "data/index/job_skills.json"))
 
-app = FastAPI(title="JobLens Mining API", version="0.1.0")
+app = FastAPI(title="JobLens Mining API", version="0.2.0")
 catalog = SkillCatalog()
 
 
@@ -48,14 +54,30 @@ def _load_model(model_dir: str | None):
 skill_model, MODEL_VERSION = _load_model(MODEL_DIR)
 
 
-def _load_index(path: Path) -> tuple[dict[str, set[str]], str | None]:
+def _load_index(path: Path) -> tuple[dict[str, set[str]], str | None, dict[str, dict[str, str]]]:
+    """job_uid → skill_id, tên snapshot, job_uid → {nhóm đãi ngộ → câu bằng chứng} (rỗng nếu chỉ mục cũ)."""
     if not path.exists():
-        return {}, None
+        return {}, None, {}
     data = json.loads(path.read_text(encoding="utf-8"))
-    return {uid: set(ids) for uid, ids in data["jobs"].items()}, data.get("snapshot")
+    return {uid: set(ids) for uid, ids in data["jobs"].items()}, data.get("snapshot"), data.get("benefits", {})
 
 
-job_index, index_snapshot = _load_index(INDEX_PATH)
+job_index, index_snapshot, job_benefits = _load_index(INDEX_PATH)
+
+BENEFIT_GROUPS = (
+    "luong",
+    "thuong",
+    "bao_hiem",
+    "nghi_phep_team",
+    "dao_tao",
+    "phu_cap",
+    "thiet_bi",
+    "can_bang_cuoc_song",
+    "thang_tien",
+    "moi_truong_van_hoa",
+    "phuc_loi_khac",
+)
+BenefitGroup = Literal[BENEFIT_GROUPS]  # type: ignore[valid-type]
 
 
 class ExtractRequest(BaseModel):
@@ -70,6 +92,14 @@ class RecommendRequest(BaseModel):
     k: int = Field(default=10, ge=1, le=50)
     location_codes: list[str] | None = None
     level_code: str | None = None
+    preferred_benefits: list[BenefitGroup] | None = Field(default=None, max_length=5)
+
+    @field_validator("preferred_benefits")
+    @classmethod
+    def _unique(cls, v: list[str] | None) -> list[str] | None:
+        if v is not None and len(set(v)) != len(v):
+            raise ValueError("preferred_benefits có giá trị lặp")
+        return v
 
 
 @app.exception_handler(RequestValidationError)
@@ -129,16 +159,32 @@ def extract(req: ExtractRequest) -> dict:
 @app.post("/v1/recommend")
 def recommend(req: RecommendRequest) -> dict:
     profile = set(req.skill_ids)
-    scored = []
+    wishes = list(req.preferred_benefits or [])
+    base: dict[str, float] = {}
+    detail: dict[str, tuple[set[str], set[str]]] = {}
     for uid, job_skills in job_index.items():
         matched = profile & job_skills
         if matched:
             # điểm = số kỹ năng trùng, cộng phần nhỏ theo tỉ lệ tin được phủ để tin thiếu ít kỹ năng xếp trước
-            score = len(matched) + len(matched) / len(job_skills) / 10
-            scored.append((score, uid, matched, job_skills - profile))
-    scored.sort(key=lambda x: (-x[0], x[1]))
-    items = [
-        {"job_uid": uid, "score": round(s, 4), "matched_skill_ids": sorted(m), "missing_skill_ids": sorted(miss)}
-        for s, uid, m, miss in scored[: req.k]
-    ]
+            base[uid] = len(matched) + len(matched) / len(job_skills) / 10
+            detail[uid] = (matched, job_skills - profile)
+    if wishes:
+        have = {uid: {g: [s] for g, s in job_benefits.get(uid, {}).items()} for uid in base}
+        scores = rerank(base, wishes, have)
+    else:
+        scores = base
+    ranked = sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[: req.k]
+    items = []
+    for uid, s in ranked:
+        matched, missing = detail[uid]
+        item = {
+            "job_uid": uid,
+            "score": round(s, 4),
+            "matched_skill_ids": sorted(matched),
+            "missing_skill_ids": sorted(missing),
+        }
+        if wishes:
+            ev = job_benefits.get(uid, {})
+            item["matched_benefits"] = [{"benefit_group": w, "evidence": ev[w]} for w in wishes if w in ev]
+        items.append(item)
     return {"items": items, "strategy": "stub", "model_version": MODEL_VERSION}
