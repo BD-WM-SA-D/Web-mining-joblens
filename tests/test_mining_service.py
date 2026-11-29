@@ -68,6 +68,15 @@ def test_extract_min_confidence_filters(client):
         ("/v1/skills:extract", {"text": "Python", "extra": 1}),
         ("/v1/recommend", {"skill_ids": []}),
         ("/v1/recommend", {"skill_ids": ["x"], "k": 0}),
+        ("/v1/recommend", {"skill_ids": ["x"], "preferred_benefits": ["khong_co_nhom_nay"]}),
+        ("/v1/recommend", {"skill_ids": ["x"], "preferred_benefits": ["thiet_bi", "thiet_bi"]}),
+        (
+            "/v1/recommend",
+            {
+                "skill_ids": ["x"],
+                "preferred_benefits": ["luong", "thuong", "bao_hiem", "dao_tao", "phu_cap", "thiet_bi"],
+            },
+        ),
     ],
 )
 def test_bad_request_is_400(client, path, payload):
@@ -89,6 +98,42 @@ def test_recommend_ranks_by_overlap(client):
     check("RecommendResponse", body)
     uids = [i["job_uid"] for i in body["items"]]
     assert uids[0] == "a" * 40 and "c" * 40 not in uids
+
+
+def test_recommend_with_preferences(client, monkeypatch):
+    """Tin có đãi ngộ mong muốn được cộng điểm và trả câu bằng chứng; tin không hợp kỹ năng vẫn không lên."""
+    monkeypatch.setattr(svc, "job_benefits", {"b" * 40: {"can_bang_cuoc_song": "Làm việc hybrid 2 ngày mỗi tuần"}})
+    ids = sorted(SkillCatalog().skill_ids("Python SQL"))
+    plain = client.post("/v1/recommend", json={"skill_ids": ids}).json()
+    assert [i["job_uid"] for i in plain["items"]] == ["a" * 40, "b" * 40]
+    assert all("matched_benefits" not in i for i in plain["items"])  # không gửi nguyện vọng thì như 0.1.0
+    body = client.post("/v1/recommend", json={"skill_ids": ids, "preferred_benefits": ["can_bang_cuoc_song"]}).json()
+    check("RecommendResponse", body)
+    by_uid = {i["job_uid"]: i for i in body["items"]}
+    a, b = by_uid["a" * 40], by_uid["b" * 40]
+    assert b["score"] > {i["job_uid"]: i for i in plain["items"]}["b" * 40]["score"] / plain["items"][0]["score"]
+    assert b["matched_benefits"] == [
+        {"benefit_group": "can_bang_cuoc_song", "evidence": "Làm việc hybrid 2 ngày mỗi tuần"}
+    ]
+    assert a["matched_benefits"] == []
+    assert "c" * 40 not in {i["job_uid"] for i in body["items"]}  # không hợp kỹ năng thì không lên nhờ đãi ngộ
+
+
+def test_index_first_evidence():
+    from service.index import first_evidence
+
+    rows = [
+        {"job_uid": "u", "benefit_group": "thuong", "field": "benefits", "sentence_index": 4, "sentence_text": "sau"},
+        {"job_uid": "u", "benefit_group": "thuong", "field": "benefits", "sentence_index": 1, "sentence_text": "trước"},
+        {
+            "job_uid": "u",
+            "benefit_group": "thuong",
+            "field": "description",
+            "sentence_index": 0,
+            "sentence_text": "mô tả",
+        },
+    ]
+    assert first_evidence(rows) == {"u": {"thuong": "trước"}}
 
 
 def test_latency_under_3s(client):

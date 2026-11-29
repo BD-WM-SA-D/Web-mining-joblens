@@ -1,5 +1,7 @@
-# Image mô hình của WM chạy theo hợp đồng ADR 0001 D3: skill-extractor, job-dedup, absa-scorer.
-# Một Dockerfile cho cả ba (JOB chọn module), ba bản (target):
+# Image mô hình của WM chạy theo hợp đồng ADR 0001 D3: skill-extractor, benefit-extractor, job-dedup, absa-scorer.
+# Một Dockerfile cho tất cả (JOB chọn module), các bản (target):
+#   rules     – bản thật của benefit-extractor (luật từ khóa nhận diện nhóm đãi ngộ): không torch, không model,
+#               không kèm dữ liệu. Build: --target rules --build-arg JOB=benefit_extractor.
 #   stub      – không torch, không model; skill-extractor dùng từ điển, absa-scorer dùng từ điển, job-dedup
 #               dùng khóa tiêu đề + công ty chính xác. Nhỏ, chạy vài giây – để nhóm vận hành dựng DAG trước.
 #   light     – bản thật của job-dedup (MinHash LSH) và absa-scorer (mô hình lai: từ điển + hồi quy logistic).
@@ -92,6 +94,14 @@ ARG JOB
 ARG VERSION
 COPY data/annotation/absa_trial.absa.jsonl data/annotation/absa_dev2.absa.jsonl data/annotation/
 COPY data/absa/sentences.jsonl data/absa/
+ENV JOBLENS_JOB=batch.${JOB} JOBLENS_IMAGE_VERSION=${VERSION} JOBLENS_STUB=0
+USER nobody
+ENTRYPOINT ["sh", "-c", "exec python -m \"$JOBLENS_JOB\" \"$@\"", "--"]
+
+# benefit-extractor bản thật: luật từ khóa, không torch, không model, không dữ liệu kèm theo
+FROM app-light AS rules
+ARG JOB
+ARG VERSION
 ENV JOBLENS_JOB=batch.${JOB} JOBLENS_IMAGE_VERSION=${VERSION} JOBLENS_STUB=0
 USER nobody
 ENTRYPOINT ["sh", "-c", "exec python -m \"$JOBLENS_JOB\" \"$@\"", "--"]

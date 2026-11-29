@@ -29,6 +29,27 @@ models:
     date: 2026-11-19
     note: >
       Chuẩn hóa về bộ kỹ năng quốc tế (ESCO) mới làm một phần; tên chuẩn hiện lấy từ từ điển 200 kỹ năng.
+  - name: benefit-extractor
+    task: trích xuất nhóm đãi ngộ ở cấp câu (11 nhóm, đa nhãn)
+    image: joblens/benefit-extractor
+    version: 0.1.0
+    tag: joblens/benefit-extractor:0.1.0-<gitsha>
+    tag_stub: joblens/benefit-extractor:0.1.0-<gitsha>-stub
+    entrypoint: python -m batch.benefit_extractor
+    io: silver.job_postings → silver.job_benefits (overwrite_partition)
+    changelog: >
+      0.1.0 – bản đầu. Mặc định chỉ đọc mục quyền lợi (--fields để đọc thêm mô tả). Bản stub cho cùng kết
+      quả, chỉ khác extractor_version.
+    method: >
+      Luật từ khóa theo guideline gán nhãn đãi ngộ, chỉnh trên tập dev. Không cần torch hay model. PhoBERT
+      phân loại đa nhãn (có học trước trên nhãn yếu) cho điểm ngang luật nên không đưa vào image.
+    metrics: {macro_f1: 0.861}  # bỏ nhóm phúc lợi khác (2 câu)
+    baseline: {macro_f1_phobert_3_seed: [0.881, 0.868, 0.860]}  # CI95 chênh lệch so với luật chứa 0 cả 3 seed
+    eval_set: 230 câu test tự gán (chia theo tin, đóng băng bằng mã băm)
+    trained_by: <Họ tên>
+    date: 2026-11-29
+    note: >
+      Contract bảng đầu ra đang ở dạng nháp, chờ nhóm duyệt.
   - name: job-dedup
     task: WM1, phát hiện tin tuyển dụng trùng
     image: joblens/job-dedup
