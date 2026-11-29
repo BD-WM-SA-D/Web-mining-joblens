@@ -137,6 +137,38 @@ def test_absa_reads_bronze_payload_json():
     assert absa_scorer.score([bronze], stub=True, run_id="t") == absa_scorer.score([msg], stub=True, run_id="t")
 
 
+def test_absa_scores_each_review_once_using_latest_crawl():
+    """bronze.reviews_raw là log: review gửi lại hoặc crawl lại có nhiều message. Chỉ chấm bản crawl mới nhất,
+    nếu không silver.review_aspects bị trùng khóa (review_uid, sentence_index, aspect)."""
+    old = review("r1")
+    old["crawl_ts"] = "2026-11-20T08:00:00+00:00"
+    new = review("r1")
+    new["crawl_ts"] = "2026-11-28T08:00:00+00:00"
+    new["payload"] = {**new["payload"], "improvement_text": "Quản lý hay la mắng nhân viên."}
+    resent = {**new}  # gửi lại y hệt (thí nghiệm F2): cùng crawl_ts, offset Kafka lớn hơn
+    other = review("r2")
+
+    rows = absa_scorer.score([new, old, resent, other], stub=True, run_id="t")
+    keys = [(r["review_uid"], r["sentence_index"], r["aspect"]) for r in rows]
+    assert len(keys) == len(set(keys))
+    r1 = absa_scorer.review_uid("itviec", "r1")
+    assert {r["review_uid"] for r in rows} == {r1, absa_scorer.review_uid("itviec", "r2")}
+    texts = {r["sentence_text"] for r in rows if r["review_uid"] == r1}
+    assert any("la mắng" in t for t in texts) and not any("OT" in t for t in texts), "phải lấy bản crawl mới nhất"
+
+
+def test_absa_latest_message_handles_bronze_columns():
+    base = {"source": "itviec", "source_review_id": "r1"}
+    rows = [
+        base | {"crawl_ts": "2026-11-28T08:00:00", "kafka_offset": 5, "payload_json": "{}"},
+        base | {"crawl_ts": "2026-11-28T08:00:00", "kafka_offset": 9, "payload_json": "{}"},
+        base | {"crawl_ts": "2026-11-20T08:00:00+00:00", "kafka_offset": 12, "payload_json": "{}"},
+        {"source": "itviec", "source_review_id": "r2", "crawl_ts": None, "payload_json": "{}"},
+    ]
+    kept = absa_scorer.latest_per_review(rows)
+    assert [(r["source_review_id"], r.get("kafka_offset")) for r in kept] == [("r1", 9), ("r2", None)]
+
+
 def test_company_key_strips_legal_forms():
     assert absa_scorer.company_key("CÔNG TY TNHH CÔNG NGHỆ PHẦN MỀM NASANI") == "cong-nghe-phan-mem-nasani"
     assert absa_scorer.company_key("FPT Software Co., Ltd") == "fpt-software"
