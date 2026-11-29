@@ -77,12 +77,14 @@ models:
   - name: absa-aspect-polarity
     task: WM3, khía cạnh và cực tính của câu review
     image: joblens/absa-scorer
-    version: 0.1.1
-    tag: joblens/absa-scorer:0.1.1-<gitsha>
-    tag_stub: joblens/absa-scorer:0.1.1-<gitsha>-stub
+    version: 0.1.2
+    tag: joblens/absa-scorer:0.1.2-<gitsha>
+    tag_stub: joblens/absa-scorer:0.1.2-<gitsha>-stub
     entrypoint: python -m batch.absa_scorer
     io: bronze.reviews_raw → silver.review_aspects (overwrite_partition)
     changelog: >
+      0.1.2 – mỗi review chỉ chấm message có crawl_ts mới nhất (review gửi lại hoặc crawl lại làm bảng
+      đầu ra trùng khóa); mô hình không đổi.
       0.1.1 – thêm pyiceberg-core và tham số --sources, --changed-since; mô hình không đổi so với 0.1.0.
     method: >
       Khía cạnh lấy từ từ điển; cực tính học bằng hồi quy logistic 3 lớp trên các tín hiệu từ điển

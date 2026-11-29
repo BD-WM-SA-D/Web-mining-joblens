@@ -14,6 +14,7 @@ Tách câu bằng `absa/split.py` như lúc gán nhãn, rồi:
   được 0,583 trên cùng tập – phần mô hình học thêm là nhỏ (xem `experiments/results.md`).
 
 `--sources itviec` giới hạn nguồn; `--changed-since <ISO>` chỉ xử lý review có `crawl_ts` từ mốc đó trở đi.
+Một review có nhiều message (gửi lại, crawl lại) thì chỉ chấm message có `crawl_ts` mới nhất.
 
 Mỗi khía cạnh nhận diện được trong câu là một dòng. Câu không có khía cạnh nào thì không ghi. `sentence_index`
 đánh số liên tục theo thứ tự: "Điều tôi thích" → "Đề nghị cải thiện" → tiêu đề review. `sentence_text` qua lại bộ
@@ -30,12 +31,12 @@ import json
 import os
 import re
 import unicodedata
-from datetime import date
+from datetime import UTC, date
 from pathlib import Path
 
 from absa.lexicon import predict as dict_predict
 from absa.split import sentences_of
-from batch.tables import ROOT, add_io_args, load_input, nothing_to_do, save_output, version
+from batch.tables import ROOT, _as_dt, add_io_args, load_input, nothing_to_do, save_output, version
 from crawler.common import mask_pii
 
 DICT_CONFIDENCE = 0.6
@@ -99,10 +100,33 @@ class Hybrid:
         return fit_predict_hybrid(self.train, sents, seed=1) if sents else []
 
 
+def _epoch(value) -> float:
+    ts = _as_dt(value)
+    if ts is None:
+        return float("-inf")
+    return (ts if ts.tzinfo else ts.replace(tzinfo=UTC)).timestamp()  # không có múi giờ thì coi là UTC
+
+
+def latest_per_review(messages: list[dict]) -> list[dict]:
+    """Mỗi review (source, source_review_id) chỉ giữ message có `crawl_ts` mới nhất.
+
+    `bronze.reviews_raw` là log nên một review gửi lại hoặc crawl lại có nhiều message; chấm hết thì
+    `silver.review_aspects` trùng khóa (review_uid, sentence_index, aspect). Cùng `crawl_ts` thì lấy message vào
+    sau (`ingest_ts`, rồi `kafka_offset`, rồi thứ tự đọc). Giữ thứ tự lần đầu gặp mỗi review.
+    """
+    best: dict[tuple[str, str], tuple[tuple, dict]] = {}
+    for m in messages:
+        key = (m["source"], m["source_review_id"])
+        rank = (_epoch(m.get("crawl_ts")), _epoch(m.get("ingest_ts")), m.get("kafka_offset") or -1)
+        if key not in best or rank >= best[key][0]:
+            best[key] = (rank, m)
+    return [m for _, m in best.values()]
+
+
 def score(messages: list[dict], stub: bool, run_id: str, model: Hybrid | None = None) -> list[dict]:
     ver = version(stub)
     items = []  # (message, sentence_index, sentence)
-    for raw in messages:
+    for raw in latest_per_review(messages):
         msg = as_message(raw)
         for i, s in enumerate(ordered_sentences(msg)):
             items.append((msg, i, s))
@@ -143,7 +167,8 @@ def main() -> None:
         return
     model = None if args.stub else Hybrid(Path(os.environ.get("JOBLENS_ABSA_GOLD_DIR", ROOT / "data" / "annotation")))
     rows = score(messages, args.stub, args.run_id, model)
-    print(f"{len(messages)} review → {len(rows)} dòng khía cạnh ({version(args.stub)})", flush=True)
+    unique = len({(m["source"], m["source_review_id"]) for m in messages})
+    print(f"{len(messages)} message, {unique} review → {len(rows)} dòng khía cạnh ({version(args.stub)})", flush=True)
     save_output(rows, args, key="review_uid")
 
 
