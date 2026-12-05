@@ -5,7 +5,6 @@ from __future__ import annotations
 import math
 
 from absa.company_eval import auc_low_star, blurred_company_stars, cells, demeaned, paired, spearman
-from experiments.skill_demand import cat_level2, log_odds_dirichlet, wilson
 
 
 def _row(rid, cid, text="Lương ổn", section="liked", stars=None):
@@ -79,26 +78,3 @@ def test_paired_ghep_theo_o_va_dau_dung():
     d = paired(cs_a, cs_b, b=200, seed=1)
     assert d["n_cells"] == 30
     assert d["delta"] > 1.0 and d["ci95"][0] > 0 and d["p_le_0"] == 0.0
-
-
-def test_wilson():
-    lo, hi = wilson(50, 100)
-    assert lo < 0.5 < hi and 0.39 < lo < 0.41 and 0.59 < hi < 0.61
-    assert all(math.isnan(x) for x in wilson(0, 0))
-    assert wilson(0, 10)[0] == 0.0
-
-
-def test_log_odds_uu_tien_ky_nang_dac_trung_khong_phai_pho_bien():
-    from collections import Counter
-
-    group = Counter({"Python": 40, "Unity": 20})
-    rest = Counter({"Python": 400, "Unity": 5})
-    prior = group + rest
-    z = log_odds_dirichlet(group, rest, prior)
-    assert z["Unity"] > z["Python"]  # Unity đặc trưng hơn dù ít tin hơn
-
-
-def test_cat_level2():
-    assert cat_level2("Công nghệ Thông tin > Thiết kế > Game Development") == "Thiết kế"
-    assert cat_level2("Information Technology") == "Information Technology"
-    assert cat_level2(None) == "?"

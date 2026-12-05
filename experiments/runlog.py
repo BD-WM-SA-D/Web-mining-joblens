@@ -32,6 +32,11 @@ METRICS: dict[str, set[str]] = {
     "WM4": {"ndcg@10", "mrr"},
     "KAPPA": {"kappa"},
     "SERVICE": {"p95_latency_ms", "contract_pass_rate"},
+    # phân loại ngành nghề (Tinix, 15 nhóm): thêm f1 từng lớp f1_<mã nhóm>
+    "IND": {"accuracy", "accuracy_weighted", "f1_macro", "coverage"}
+    | {
+        f"f1_{c}" for c in ("kd", "sx", "tc", "xd", "ns", "gd", "dl", "lg", "mkt", "dt", "yt", "it", "tk", "nong", "nn")
+    },
 }
 
 

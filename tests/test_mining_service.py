@@ -23,12 +23,8 @@ def check(name: str, body: dict) -> None:
 @pytest.fixture
 def client(monkeypatch):
     cat = SkillCatalog()
-    rows = [
-        {"job_uid": "a" * 40, "title": "Python Developer", "description": "Python, Django, SQL", "skill_tags": []},
-        {"job_uid": "b" * 40, "title": "Tester", "description": "Viết test case", "skill_tags": ["SQL"]},
-        {"job_uid": "c" * 40, "title": "Kế toán", "description": "Lập báo cáo thuế", "skill_tags": []},
-    ]
-    monkeypatch.setattr(svc, "job_index", {k: set(v) for k, v in build(rows, cat).items()})
+    skills = {"a" * 40: ["Python", "Django", "SQL"], "b" * 40: ["SQL"], "c" * 40: ["kế toán thuế"]}
+    monkeypatch.setattr(svc, "job_index", {k: set(v) for k, v in build(skills, cat).items()})
     monkeypatch.setattr(svc, "index_snapshot", "fixture")
     return TestClient(svc.app)
 
@@ -119,21 +115,14 @@ def test_recommend_with_preferences(client, monkeypatch):
     assert "c" * 40 not in {i["job_uid"] for i in body["items"]}  # không hợp kỹ năng thì không lên nhờ đãi ngộ
 
 
-def test_index_first_evidence():
+def test_index_build_and_first_evidence():
     from service.index import first_evidence
 
-    rows = [
-        {"job_uid": "u", "benefit_group": "thuong", "field": "benefits", "sentence_index": 4, "sentence_text": "sau"},
-        {"job_uid": "u", "benefit_group": "thuong", "field": "benefits", "sentence_index": 1, "sentence_text": "trước"},
-        {
-            "job_uid": "u",
-            "benefit_group": "thuong",
-            "field": "description",
-            "sentence_index": 0,
-            "sentence_text": "mô tả",
-        },
-    ]
-    assert first_evidence(rows) == {"u": {"thuong": "trước"}}
+    idx = build({"u": ["Python", "python", "đọc bản vẽ"], "v": []}, SkillCatalog())
+    assert set(idx) == {"u"}  # tin không có kỹ năng bị bỏ
+    assert len(idx["u"]) == 2 and any(i.startswith("joblens:") for i in idx["u"])  # span lạ → joblens:<slug>
+    sents = [("Thưởng tháng 13", ["thuong"]), ("Thưởng dự án", ["thuong"]), ("Cấp laptop", ["thiet_bi"])]
+    assert first_evidence(sents) == {"thuong": "Thưởng tháng 13", "thiet_bi": "Cấp laptop"}
 
 
 def test_latency_under_3s(client):

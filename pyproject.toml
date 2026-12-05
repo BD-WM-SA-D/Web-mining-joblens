@@ -1,31 +1,22 @@
 [project]
 name = "joblens-mining"
 version = "0.1.0"
-description = "Web Mining (IT4868E) cho JobLens: thu thập và khử trùng tin tuyển dụng, trích xuất kỹ năng, ABSA review công ty, gợi ý việc làm."
+description = "Web Mining (IT4868E) cho JobLens: khai phá tin tuyển dụng Tinix (ngành, kỹ năng, đãi ngộ, gợi ý việc làm) và mô hình trích kỹ năng."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     # Hợp đồng dữ liệu dùng chung (schema, contract bảng, job_uid) – đổi rev khi joblens gắn tag
     "joblens-contracts",
-    # Thu thập (WM1)
-    "scrapy>=2.11",
-    "requests>=2.32",
-    "lxml>=5.0",
     # Dữ liệu
     "pandas>=2.2",
     "pyarrow>=17",
-    "huggingface-hub>=0.25",   # tải VietJobs vào data/ (đã gitignore)
+    "huggingface-hub>=0.25",   # tải Tinix, VietJobs vào data/ (đã gitignore)
     "jsonschema>=4.23",
     "pyyaml>=6",
-    "python-dotenv>=1.0",
-    # Tiếng Việt và baseline (WM1–WM5)
+    # Tiếng Việt và mô hình cổ điển
     "underthesea>=6.8",
-    "datasketch>=1.6",         # MinHash LSH cho dedup
     "scikit-learn>=1.5",
-    "rank-bm25>=0.2",          # baseline tìm kiếm (WM4, tùy chọn)
-    "networkx>=3.3",           # đồ thị kỹ năng (WM6, tùy chọn)
-    "seqeval>=1.2",            # F1 cấp thực thể cho WM2
-    "openpyxl>=3.1.5",
+    "seqeval>=1.2",            # F1 cấp thực thể cho trích kỹ năng
 ]
 
 [dependency-groups]
@@ -35,20 +26,12 @@ dev = [
     "pre-commit>=3.8",
     "ipykernel>=6.29",         # chạy notebook trong experiments/ (nhớ xóa output – nbstripout)
 ]
-# Mô hình PhoBERT/ViSoBERT (WM2, WM3) – nặng (~3 GB), không cài mặc định: uv sync --group ml
+# Mô hình PhoBERT (trích kỹ năng, phân loại ngành) – nặng (~3 GB), không cài mặc định: uv sync --group ml
 ml = [
     "torch>=2.4",
     "transformers>=4.44",
     "datasets>=3.0",
     "accelerate>=0.34",
-]
-# Producer Kafka – chỉ cần khi ghép với nền tảng Big Data: uv sync --group kafka
-kafka = [
-    "confluent-kafka>=2.5",
-]
-# Đọc/ghi bảng Iceberg cho các job batch/ (ADR 0001 D3) – chỉ cần khi chạy trên nền tảng Big Data: uv sync --group lakehouse
-lakehouse = [
-    "pyiceberg[s3fs,sql-sqlite,pyiceberg-core]>=0.9",
 ]
 service = [
     "fastapi>=0.115",

@@ -58,6 +58,7 @@ Quy định:
 | WM4 | `ndcg@10`, `mrr` |
 | κ | `kappa` (thêm `task`, `n_items`, `annotators`) |
 | Service | `p95_latency_ms`, `contract_pass_rate` |
+| Phân loại ngành (`IND`) | `accuracy`, `accuracy_weighted`, `f1_macro`, `coverage`, `f1_<mã nhóm>` |
 
 ## B. Phiếu kết quả (chép mẫu dưới cho mỗi thí nghiệm)
 

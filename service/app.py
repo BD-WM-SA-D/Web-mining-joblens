@@ -4,17 +4,16 @@
     uv run uvicorn service.app:app --port 8091
 
 - POST /v1/skills:extract – trích kỹ năng bằng từ điển alias (baseline WM2). Đặt `JOBLENS_MINING_SKILL_MODEL`
-  (thư mục model PhoBERT, cùng model với image skill-extractor) thì dùng PhoBERT trên CPU; span được tra từ điển
+  (thư mục model PhoBERT trích kỹ năng) thì dùng PhoBERT trên CPU; span được tra từ điển
   để ra skill_id, không có thì `joblens:<slug>`. Cần nhóm `ml`.
 - POST /v1/recommend – đếm kỹ năng trùng với chỉ mục tin (service/index.py). Có `preferred_benefits` thì xếp lại
-  bằng `recsys.preference.rerank` (điểm kỹ năng chuẩn hóa + 0,3 × tỉ lệ nguyện vọng tin có, chỉ cho tin có kỹ
+  bằng `service.preference.rerank` (điểm kỹ năng chuẩn hóa + 0,3 × tỉ lệ nguyện vọng tin có, chỉ cho tin có kỹ
   năng trùng) và trả `matched_benefits` (nhóm khớp kèm một câu trong mục quyền lợi của tin). Công thức xếp lại
   được chấm tay trên nền TF-IDF; ở đây nền là đếm kỹ năng trùng, chưa chấm riêng.
 - GET /health – "degraded" khi chưa có chỉ mục gợi ý.
 
 Không lưu và không ghi log văn bản đầu vào (ADR 0002, quyết định 3).
-Chưa làm: lọc location_codes / level_code (chưa có ánh xạ tỉnh sang gold.dim_location). Không gộp theo
-dup_group_id: hệ thống đã bỏ bước phát hiện tin trùng.
+Chưa làm: lọc location_codes / level_code (chưa có ánh xạ tỉnh sang gold.dim_location).
 """
 
 from __future__ import annotations
@@ -30,10 +29,10 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from recsys.preference import rerank
+from service.preference import rerank
 from service.skills import DICT_CONFIDENCE, SkillCatalog, slug
 
-MODEL_CONFIDENCE = 0.8  # như image skill-extractor: mức cố định, không phải xác suất
+MODEL_CONFIDENCE = 0.8  # mức cố định, không phải xác suất đã hiệu chỉnh
 
 STUB_VERSION = "stub-dict-alias"
 MODEL_DIR = os.environ.get("JOBLENS_MINING_SKILL_MODEL")
@@ -46,7 +45,7 @@ catalog = SkillCatalog()
 def _load_model(model_dir: str | None):
     if not model_dir:
         return None, STUB_VERSION
-    from batch.skill_extractor import PhoBERT
+    from ie.skill_model import PhoBERT
 
     return PhoBERT(Path(model_dir)), f"skill-extractor:{os.environ.get('JOBLENS_IMAGE_VERSION', 'local')}"
 
