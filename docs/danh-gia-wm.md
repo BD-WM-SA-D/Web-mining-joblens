@@ -1,51 +1,45 @@
 # Khung đánh giá – Mining Vietnamese Job Postings for Skill Demand and Company Reviews
 
-*Cập nhật 23/11/2026. Nguồn cho chương "Thực nghiệm" và "Thảo luận" của báo cáo và cho buổi trình bày. Chỉ ghi các so sánh chính thức (phương pháp so với baseline trên tập kiểm tra); các phép thử đã bỏ không đưa vào đây. Số chưa đo để `<...>`.*
+*Cập nhật 06/12/2026. Nguồn cho chương "Thực nghiệm" và "Thảo luận" của báo cáo và cho buổi trình bày. Chỉ ghi các so sánh chính thức (phương pháp so với baseline trên tập kiểm tra); các phép thử đã bỏ không đưa vào đây. Số chưa đo để `<...>`.*
 
-## 1. Câu hỏi nghiên cứu
+## 1. Dữ liệu và câu hỏi nghiên cứu
 
-Mỗi kỹ thuật được chọn để trả lời một câu hỏi cụ thể về dữ liệu tuyển dụng IT tiếng Việt.
+Dữ liệu chính là bộ **Tinix Vietnamese Job Descriptions** (Le et al., CareerPathKG, EACL 2026 Industry Track; giấy phép CC BY-NC 4.0): tin tuyển dụng tiếng Việt của mọi ngành, năm 2022 đến 2026. Bộ dữ liệu công khai, đủ lớn để so sánh giữa các ngành và theo năm, điều mà đợt tự thu thập ban đầu (888 tin IT trong khoảng hai tháng) không làm được.
 
 | Mã | Câu hỏi | Bài | Chủ đề web mining |
 |---|---|---|---|
-| RQ1 | Thu thập được tin tuyển dụng tiếng Việt lịch sự, đúng quy định mà vẫn đủ chất lượng để khai phá không? | Thu thập | Web crawling, dữ liệu có cấu trúc trên web |
-| RQ2 | Mô hình học máy trích kỹ năng tốt hơn từ điển ở đâu, và nguồn nhãn huấn luyện nào quyết định chất lượng? | T1 | Web content mining, trích xuất thông tin |
-| RQ3 | Review công ty nói gì về từng khía cạnh, và nhận ra lời chê khó đến đâu? | T2 | Opinion mining, ABSA |
-| RQ4 | Chỉ từ danh sách kỹ năng, chưa có lịch sử người dùng, có gợi ý được tin phù hợp không? | T3 | Recommender systems, cold start |
-| RQ5 | Thị trường kỹ năng IT có cấu trúc gì: nhóm nghề nào, kỹ năng nào ở trung tâm? | Phân tích cấu trúc | Phân tích cấu trúc, phát hiện cộng đồng |
+| RQ1 | Phân loại tin vào ngành theo chức năng công việc được không, khi nhãn ngành có sẵn là ngành của công ty? | Phân loại ngành | Phân loại văn bản, nhãn yếu |
+| RQ2 | Mô hình học máy trích kỹ năng tốt hơn từ điển ở đâu, và nguồn nhãn huấn luyện nào quyết định chất lượng? | Trích kỹ năng | Trích xuất thông tin |
+| RQ3 | Mỗi ngành cần kỹ năng gì, và nhu cầu thay đổi thế nào từ 2022 đến 2025? | Nhu cầu kỹ năng | Web content mining |
+| RQ4 | Các ngành hứa hẹn đãi ngộ gì, và có thay đổi theo năm không? | Đãi ngộ | Trích xuất thông tin |
+| RQ5 | Chỉ từ danh sách kỹ năng, chưa có lịch sử người dùng, có gợi ý được tin phù hợp không, và biết ngành mong muốn có giúp không? | Gợi ý việc làm | Recommender systems, cold start |
+| RQ6 | Review công ty nói gì về từng khía cạnh, và nhận ra lời chê khó đến đâu? | ABSA | Opinion mining |
 
 ## 2. Từng bài: vì sao dùng, đánh giá ra sao, rút ra được gì
 
-### 2.1 Thu thập (RQ1)
+### 2.1 Làm sạch dữ liệu
 
-- **Dùng để:** lấy tin và review công khai từ các nguồn tuyển dụng (ví dụ TopCV, ITviec): đọc danh sách tin theo sitemap, đọc khối dữ liệu có cấu trúc `JobPosting` (schema.org) trong trang thay vì bóc HTML.
-- **Vì sao chọn:** dữ liệu có cấu trúc do trang tự công bố ổn định hơn bóc HTML khi giao diện đổi; sitemap cho danh sách tin đang mở; Scrapy có sẵn điều tiết tốc độ, tôn trọng robots.txt và thống kê mã HTTP.
-- **Đánh giá:** độ chính xác parse theo trường trên mẫu kiểm tay (`<...>`); recall bộ lọc dữ liệu cá nhân (`<...>`); số phản hồi 429 và 403 mỗi đợt.
-- **Rút ra:**
-  - Chỉ một phần nhỏ tin trên TopCV là IT, nên phải lọc sớm theo đường dẫn và danh mục.
-  - Gần nửa tin IT ghi lương "Thỏa thuận", nên thống kê lương từ tin đăng bị lệch.
-  - Tag "Kỹ năng cần có" do nhà tuyển dụng gắn lẫn nhiều kỹ năng mềm, nên không dùng thẳng làm nhãn kỹ năng.
-  - Crawl lịch sự phải được đo bằng mã HTTP, không chỉ bằng cấu hình: một đợt đầu bị trả 429 ở phần lớn request vì cơ chế tự điều tiết rút ngắn khoảng cách khi lỗi trả về nhanh. Sau đó spider dừng ngay khi gặp 429 hoặc 403, giãn khoảng cách và crawl theo đợt nhỏ.
-  - Điều khoản của ITviec yêu cầu đồng ý bằng văn bản cho việc truy xuất nội dung. Nhóm chỉ crawl phần công khai ở quy mô nhỏ, không đăng nhập, chỉ dùng cho học tập và không đăng lại dữ liệu. Trạng thái xin phép: `<...>`.
-  - Quy mô thu thập nhỏ: 352 tin TopCV (ba đợt) và 536 tin ITviec khác nhau, tổng 888 tin; 144 review từ 144 công ty (mỗi công ty chỉ hiện công khai khoảng một review). Nguyên nhân chính là TopCV trả 429 rất sớm: đợt ngày 12/10 được khoảng 800 request, đợt ngày 18/11 chỉ 58 request. Với ngưỡng đó, thu thập đủ lớn cần nhiều tuần, không kịp trong thời gian của đề tài.
-  - Mở rộng sang trang khác bị giới hạn bởi điều khoản và cơ chế chống bot (kiểm tra ngày 23/11): một số trang cấm robot hoặc scraper trong điều khoản sử dụng, một số trang hiện thử thách "xác nhận không phải robot" hoặc trả 403. Nhóm không dùng dữ liệu từ các trang này. Hướng còn lại là xin phép bằng văn bản hoặc dùng dữ liệu công khai có giấy phép rõ.
+- **Làm gì:** chuẩn hóa Unicode và khoảng trắng; bỏ tin trùng y hệt (tiêu đề, công ty, mô tả) và tin dùng chung một mẫu mô tả (giữ bản mới nhất); bỏ tin quá ngắn; che email và số điện thoại.
+- **Kết quả:** từ 606.878 tin còn **451.940 tin**: 90.229 tin năm 2022, 99.347 năm 2023, 110.883 năm 2024, 109.003 năm 2025 và 42.478 tin của phần đầu năm 2026. Có 12.979 tin chứa email hoặc số điện thoại đã bị che.
+- **Rút ra:** văn bản gốc mất xuống dòng, gạch đầu dòng bị nối bằng " - ". Phải tách lại trước khi tách câu, và không tách khi sau dấu gạch là chữ số (khoảng lương "8 - 10 triệu").
 
-### 2.2 Đóng băng dữ liệu
+### 2.2 Phân loại ngành (RQ1)
 
-- **Dùng để:** mọi tập huấn luyện và kiểm tra dựa trên một bản chụp bất biến theo ngày, kèm mã băm danh sách tin.
-- **Vì sao chọn:** tin hết hạn và bị sửa liên tục; không đóng băng thì không tái lập được kết quả.
-- **Đánh giá:** chạy lại cho ra cùng mã băm và cùng chỉ số.
+- **Dùng để:** gán mỗi tin vào một trong 15 nhóm ngành, làm trục cho mọi bảng phía sau.
+- **Vì sao chọn:** ngành có sẵn trong dữ liệu là ngành của công ty, không phải chức năng của vị trí: nhân viên kinh doanh ở công ty thực phẩm vẫn mang ngành "thực phẩm". Khoảng 49 nghìn tin thuộc các ngành mơ hồ như "Kỹ thuật" hay "Quản lý dự án".
+- **Phương pháp:** TF-IDF trên mô tả và yêu cầu, phân loại bằng SVM tuyến tính. Nhãn huấn luyện là ngành công ty, ghi đè bằng luật theo tên công việc khi luật chắc chắn. Lúc dự đoán chỉ dùng mô tả và yêu cầu, không dùng tên công việc.
+- **Đánh giá:** macro-F1 trên 150 tin năm 2025–2026 do người gán theo guideline, rút theo tầng, chấm một lần; bootstrap ghép cặp. Độ đồng thuận giữa hai người gán: κ = `<...>`.
+- **Kết quả:**
 
-### 2.3 Tập gán nhãn
+  | Hệ | Macro-F1 [CI95] | Accuracy |
+  |---|---|---|
+  | Baseline: SVM học trên ngành công ty | 0,704 [0,632; 0,757] | 0,767 |
+  | SVM học trên ngành công ty, cộng luật theo tên công việc lúc dự đoán | 0,827 [0,705; 0,874] | 0,840 |
+  | **SVM học trên nhãn đã sửa bằng luật tên công việc** | **0,876 [0,774; 0,936]** | **0,913** |
 
-- **Dùng để:** nhóm tự gán nhãn câu kỹ năng (T1), câu review (T2), điểm phù hợp giữa hồ sơ và tin (T3) làm tập đánh giá.
-- **Vì sao chọn:** không có tập vàng tiếng Việt công khai cho các bài này. Gán trên công cụ chạy cục bộ nên dữ liệu không rời máy; guideline viết thành văn bản để gán nhất quán; độ đồng thuận giữa hai người đo bằng Cohen's κ trên khoảng 10% mỗi tập.
-- **Rút ra:**
-  - Hơn một nửa câu trong tin tuyển dụng không chứa kỹ năng cứng nào, nên không dùng accuracy theo token.
-  - "Kỹ năng" là khái niệm mơ hồ hơn dự kiến; guideline phải sửa nhiều lần, chủ yếu ở quy tắc ranh giới (nhiệm vụ hay kỹ năng, chức danh hay kỹ năng).
-  - Gợi ý sẵn bằng máy làm lệch tập vàng, vì người gán thường giữ nguyên gợi ý. Vì vậy tập kiểm tra được gán không có gợi ý.
+- **Rút ra:** nguồn nhiễu chính là định nghĩa nhãn, không phải mô hình. Sửa nhãn huấn luyện tăng macro-F1 thêm 0,171 (CI95 [0,090; 0,226]) so với baseline, và mô hình không cần luật lúc dự đoán vẫn hơn hệ có luật. Sau khi gán lại, nhóm kinh doanh tăng 42%, giáo dục giảm 65%, y tế giảm 39%; hướng thay đổi khớp với nhãn người gán. Tin 2022–2024 nằm trong tập huấn luyện nên nhãn ở đó lạc quan hơn số đo trên.
 
-### 2.4 T1: trích kỹ năng (RQ2)
+### 2.3 Mô hình trích kỹ năng (RQ2)
 
 - **Dùng để:** tìm đoạn nói về kỹ năng trong mô tả và yêu cầu của tin, chuẩn hóa về một tên chuẩn qua từ điển alias.
 - **Vì sao chọn:**
@@ -53,7 +47,8 @@ Mỗi kỹ thuật được chọn để trả lời một câu hỏi cụ thể
   - PhoBERT-base-v2 là mô hình ngôn ngữ tiếng Việt huấn luyện sẵn, phù hợp gán nhãn chuỗi.
   - Nhãn yếu thay cho hàng chục nghìn câu gán tay. Nguồn nhãn được thử theo thứ tự tăng dần mức giám sát: tag của nhà tuyển dụng, thêm luật và self-training, rồi nhãn do LLM gán theo đúng guideline của tập kiểm tra.
   - LLM chỉ đóng vai người gán nhãn cho dữ liệu huấn luyện công khai, không chạy khi dùng mô hình.
-- **Đánh giá:** F1 thực thể khớp chặt (seqeval strict) trên 1.000 câu từ tin đã crawl; báo cả precision và recall; bootstrap ghép cặp theo tin, 3 seed; mỗi thí nghiệm đăng ký trước và chấm tập kiểm tra một lần.
+- **Dữ liệu:** mô hình được huấn luyện trước khi có Tinix, trên câu VietJobs và tin TopCV do nhóm tự thu thập ở quy mô nhỏ. Tập kiểm tra 1.000 câu lấy từ 125 tin TopCV.
+- **Đánh giá:** F1 thực thể khớp chặt (seqeval strict) trên 1.000 câu kiểm tra; báo cả precision và recall; bootstrap ghép cặp theo tin, 3 seed; mỗi thí nghiệm đăng ký trước và chấm tập kiểm tra một lần.
 - **Kết quả:**
 
   | Hệ | Precision | Recall | F1 |
@@ -65,7 +60,59 @@ Mỗi kỹ thuật được chọn để trả lời một câu hỏi cụ thể
 
 - **Rút ra:** từ điển gán đúng nhưng bỏ sót hơn hai phần ba kỹ năng, gồm cụm tiếng Việt và tên công cụ hiếm. Nút thắt là chất lượng nhãn huấn luyện chứ không phải mô hình: nhãn LLM tăng F1 thêm 0,109 đến 0,117 so với nhãn self-training, khoảng tin cậy trên 0 ở cả ba seed, tăng cả precision lẫn recall. Lỗi còn lại chủ yếu ở ranh giới đoạn (F1 khớp một phần 0,811 so với 0,729 khớp chặt).
 
-### 2.5 T2: khai phá quan điểm theo khía cạnh (RQ3)
+- **Áp dụng trên Tinix:** chạy trên mẫu phân tầng 48.226 tin (tối đa 600 tin mỗi ô ngành × năm), giữ cả đoạn không có trong từ điển. Phiếu kiểm mù trộn 300 đoạn của mô hình và 150 đoạn của từ điển, 30 dòng mỗi ngành, một người chấm:
+
+  | Bộ trích | Precision khớp chặt [CI95] | Precision tính cả lệch ranh giới [CI95] |
+  |---|---|---|
+  | Từ điển alias | 0,913 [0,857; 0,949] | 0,953 [0,907; 0,977] |
+  | PhoBERT | 0,767 [0,716; 0,811] | 0,917 [0,880; 0,943] |
+
+  Tính cả lệch ranh giới thì hai bộ trích chưa phân biệt được (chênh −0,037, CI95 [−0,081; +0,017]), trong khi PhoBERT tìm thấy kỹ năng ở nhiều tin hơn hẳn: gấp khoảng 1,5 lần ở xây dựng và kế toán, gấp 3 lần trở lên ở sản xuất, y tế và du lịch. Lỗi của PhoBERT chủ yếu là ranh giới, còn lại là chữ tiếng Anh chung chung, tên sản phẩm và ngoại ngữ đứng riêng. Yếu nhất ở giáo dục và ngôn ngữ (20 dòng mỗi ngành, chỉ để tham khảo).
+
+### 2.4 Nhu cầu kỹ năng theo ngành và theo năm (RQ3)
+
+- **Phương pháp:** tỉ lệ tin có từng kỹ năng trong mỗi ngành; kỹ năng đặc trưng của ngành bằng log-odds có tiên nghiệm Dirichlet (Monroe et al., 2008); số toàn thị trường cân theo số tin thật của từng ô ngành × năm.
+- **Quy tắc xu hướng (cố định trước khi chạy):** so 2022 với 2025, khoảng tin cậy Newcombe cho hiệu hai tỉ lệ. Chỉ gọi là tăng hay giảm khi khoảng tin cậy không chứa 0 và chênh ít nhất 1 điểm phần trăm. Năm 2026 chưa đủ năm nên không dùng để kết luận.
+- **Kết quả:**
+
+  | Ngành | % tin có kỹ năng: từ điển | PhoBERT | Kỹ năng hay gặp nhất (PhoBERT, % tin) |
+  |---|---|---|---|
+  | Kinh doanh | 26% | 51% | Excel 9, tin học văn phòng 9 |
+  | Tài chính, kế toán | 52% | 84% | Excel 32, MISA 20, kế toán tổng hợp 13 |
+  | Sản xuất | 27% | 81% | Excel 9, AutoCAD 7, 5S 5 |
+  | Xây dựng | 63% | 92% | AutoCAD 42, bóc tách khối lượng 15 |
+  | Marketing | 50% | 91% | SEO 23, digital marketing 14, Photoshop 13 |
+  | Du lịch, nhà hàng | 11% | 41% | Excel 4 |
+  | CNTT | 81% | 95% | JavaScript 13, Python 12, MySQL 12 |
+  | Thiết kế | 77% | 99% | Photoshop 54, Illustrator 35 |
+
+- **Kỹ năng đặc trưng:** sản xuất có 5S, ISO, SolidWorks, HACCP; điện tử có PLC, HMI; kế toán có MISA, FAST; logistics có quản lý kho, SAP; giáo dục có Zoom, Google Meet, LMS.
+- **Xu hướng 2022 → 2025:** CNTT có Python từ 3,5% lên 18,7% và SQL từ 6,7% lên 19,2%; marketing có CapCut từ 0,7% lên 15,2% và Canva từ 1,3% lên 13,2%, còn Google AdWords giảm; thiết kế có Illustrator từ 27,5% lên 48,2% và Figma từ 2,3% lên 10,0%; kế toán có MISA từ 16,3% lên 26,7%; ngôn ngữ có tiếng Trung tăng, tiếng Nhật và tiếng Hàn giảm.
+- **Rút ra:** từ điển 200 kỹ năng gần như chỉ phủ IT; ngoài IT phần lớn kỹ năng là nghiệp vụ và phần mềm nghề (MISA, PLC, bóc tách khối lượng), chỉ mô hình mở từ vựng mới thấy được. Xu hướng phản ánh thành phần tin đăng trên một nguồn, chưa chắc là toàn thị trường.
+
+### 2.5 Đãi ngộ theo ngành và theo năm (RQ4)
+
+- **Phương pháp:** luật từ khóa cho 11 nhóm đãi ngộ ở mức câu, viết theo guideline gán nhãn và chốt trên tập dev. Trên 230 câu kiểm tra tự gán, luật đạt macro-F1 0,861; PhoBERT phân loại đa nhãn cho điểm ngang luật (khoảng tin cậy của chênh lệch chứa 0 ở cả 3 seed) nên dùng luật. Trên Tinix, luật chạy nguyên trạng, không sửa.
+- **Đánh giá trên Tinix:** phiếu kiểm mù 20 cặp (câu, nhóm) mỗi nhóm và 60 câu luật không bắt nhóm nào, một người chấm. Precision chung 0,895 (CI95 [0,848; 0,929]); mười nhóm đạt 0,85 đến 1,00, riêng nhóm phúc lợi khác 0,45 nên không dùng nhóm này. Trong các câu luật bỏ qua, 55% thật ra có đãi ngộ (thường là phụ cấp, đào tạo, lương); các câu này chỉ chiếm 11,3% số câu, nên luật bắt được tối đa khoảng 96% lượt nhắc đãi ngộ.
+- **Kết quả:** trên 447.749 tin có mục quyền lợi: lương 84%, bảo hiểm 76%, thưởng 75%, đào tạo 40%, thăng tiến 30%, thiết bị 11%, cân bằng cuộc sống 6%. CNTT dẫn đầu về cân bằng cuộc sống (12%) và thiết bị (18%); y tế (56%), giáo dục (52%) và kinh doanh (50%) hay hứa đào tạo; sản xuất, điện tử và logistics hay có phụ cấp.
+- **Xu hướng 2022 → 2025** (chỉ nêu thay đổi từ 4 điểm trở lên vì cỡ mẫu lớn): CNTT có nghỉ phép và hoạt động nhóm từ 62% lên 75%; y tế có thăng tiến từ 28% lên 42% và đào tạo từ 51% lên 64%. Trên toàn bộ tin không nhóm nào đổi quá 4 điểm.
+
+### 2.6 Gợi ý việc làm theo kỹ năng (RQ5)
+
+- **Thiết lập:** kho ứng viên là 42.478 tin năm 2026, biểu diễn bằng mô tả và yêu cầu. Truy vấn là tin năm 2025: hồ sơ gồm các kỹ năng PhoBERT trích được (ít nhất 2). Tin liên quan là tin trong kho có cùng tên công việc đã chuẩn hóa. Dev và test không chung tên công việc; tham số chọn trên 874 truy vấn dev, test chấm một lần trên 1.566 truy vấn.
+- **Kết quả:**
+
+  | Hệ | nDCG@10 | P@10 | MRR |
+  |---|---|---|---|
+  | Ngẫu nhiên | 0,004 | 0,003 | 0,012 |
+  | Trùng kỹ năng, trọng số IDF | 0,013 | 0,012 | 0,034 |
+  | BM25 | 0,042 | 0,038 | 0,099 |
+  | TF-IDF | 0,047 | 0,042 | 0,106 |
+  | **TF-IDF cộng điểm cho tin cùng ngành mong muốn** | **0,064** | **0,059** | **0,141** |
+
+- **Rút ra:** biết ngành mong muốn giúp có ý nghĩa (+0,017 nDCG@10, CI95 [+0,014; +0,020], tức +36% tương đối). TF-IDF hơn trùng kỹ năng vì từ điển phủ kém ngoài IT. BM25 tốt hơn trên dev nhưng kém hơn trên test (−0,005, CI95 [−0,009; −0,001]), nên không kết luận BM25 tốt hơn. Số tuyệt đối thấp vì nhãn rất chặt: trung bình chỉ khoảng 140 tin liên quan trong 42 nghìn tin.
+
+### 2.7 Khai phá quan điểm theo khía cạnh trên review (RQ6)
 
 - **Dùng để:** gán khía cạnh (lương và phúc lợi, đào tạo, quản lý, cân bằng công việc, văn hóa, văn phòng) và cực tính cho từng câu review.
 - **Vì sao chọn:** mức câu cho thông tin cụ thể hơn điểm sao tổng ("lương tốt nhưng OT nhiều"). Từ điển cảm xúc là baseline; luật dùng phần của review (điều thích, góp ý) là baseline mạnh thứ hai để biết mô hình học được gì ngoài bố cục trang.
@@ -80,75 +127,48 @@ Mỗi kỹ thuật được chọn để trả lời một câu hỏi cụ thể
 
 - **Rút ra:** review công khai gần như toàn tích cực nên nhãn suy từ điểm sao gần như không có lời chê. Mô hình lai hơn từ điển (+0,072, CI95 [+0,027; +0,120]) nhưng chưa hơn luật theo phần review, cho thấy bố cục trang tiết lộ nhiều. Đối chiếu với điểm sao: tương quan mức review 0,329 cho mô hình lai và 0,239 cho luật (chênh +0,090, CI95 [+0,022; +0,161]), tức mô hình lai bắt được nội dung quan điểm mà bố cục không có.
 
-### 2.6 T3: gợi ý tin theo kỹ năng (RQ4)
-
-- **Dùng để:** gợi ý 10 tin cho một hồ sơ kỹ năng.
-- **Vì sao chọn:** người dùng mới chưa có lịch sử nên lọc cộng tác chưa dùng được; phương pháp dựa trên nội dung dùng kỹ năng từ T1 và giải thích được. Độ phổ biến là baseline tối thiểu.
-- **Đánh giá:** nDCG@10 và Precision@10 (tỷ lệ tin trong top 10 có điểm ≥ 1) trên 20 hồ sơ kỹ năng; kết quả top 10 của bốn phương pháp được gộp lại và chấm mù theo thang 0, 1, 2 (503 cặp hồ sơ và tin); bootstrap ghép cặp theo hồ sơ.
-- **Kết quả:**
-
-  | Phương pháp | nDCG@10 | Precision@10 | ΔnDCG so với baseline [CI95] |
-  |---|---|---|---|
-  | Baseline: tin xem nhiều nhất | 0,061 | 0,065 | n/a |
-  | Trùng kỹ năng, trọng số IDF | 0,775 | 0,740 | +0,714 [+0,615; +0,799] |
-  | **TF-IDF giữa hồ sơ và nội dung tin** | **0,837** | **0,810** | +0,776 [+0,665; +0,862] |
-  | TF-IDF cộng 0,1 lần độ phổ biến | 0,812 | 0,780 | +0,752 [+0,659; +0,821] |
-
-- **Rút ra:** cả ba phương pháp dựa trên nội dung vượt xa baseline nhưng không phân biệt được với nhau (TF-IDF trừ trùng kỹ năng: +0,062, CI95 [−0,047; +0,172]); mỗi cách thắng ở những hồ sơ khác nhau. Chưa có log hành vi thật nên không so được với lọc cộng tác. Chỉ tin trong tập đã chấm được tính nên giá trị tuyệt đối nghiêng cao.
-
-### 2.7 Phân tích cấu trúc: đồ thị đồng xuất hiện kỹ năng (RQ5)
-
-- **Dùng để:** mỗi kỹ năng là một đỉnh, hai kỹ năng cùng xuất hiện trong một tin thì nối cạnh. PageRank đo mức trung tâm; Louvain tìm cộng đồng mà không cần biết trước số nhóm. Đây là phân tích cấu trúc áp trên đồ thị suy ra từ nội dung web thay cho đồ thị siêu liên kết.
-- **Đánh giá:** modularity so với đồ thị ngẫu nhiên giữ nguyên bậc; xem xét định tính các cụm.
-- **Kết quả:** đồ thị dựng từ kỹ năng do T1 trích, chỉ giữ cạnh có NPMI ≥ 0,3, còn 145 kỹ năng và 558 cạnh. Louvain chia thành 8 cộng đồng với modularity 0,517, so với 0,305 ở đồ thị ngẫu nhiên giữ nguyên bậc. Các cộng đồng ứng với nhóm nghề đọc ra được, ví dụ backend Java, cloud và DevOps, học máy.
-
 ### 2.8 Dịch vụ HTTP
 
-- **Dùng để:** đưa trích kỹ năng và gợi ý thành hai điểm vào của một dịch vụ.
+- **Dùng để:** đưa trích kỹ năng và gợi ý thành hai điểm vào của một dịch vụ; chỉ mục gợi ý dựng từ tin Tinix năm 2026, kèm một câu bằng chứng cho mỗi nhóm đãi ngộ của tin.
 - **Đánh giá:** độ trễ p95 ≤ 3 giây trên CPU; không lưu văn bản đầu vào.
-- **Kết quả:** với mô hình PhoBERT trên CPU 2 luồng, p50 0,07 giây, p95 0,21 giây, tối đa 0,35 giây mỗi yêu cầu.
+- **Kết quả:** với mô hình PhoBERT trên CPU 2 luồng, trên 100 tin Tinix ngẫu nhiên (trung bình 796 ký tự): p50 0,03 giây, p95 0,08 giây, tối đa 0,40 giây mỗi yêu cầu.
 
 ## 3. Phương pháp đánh giá chung
 
 | Nguyên tắc | Làm thế nào | Tránh được gì |
 |---|---|---|
 | Tách dev và test trước khi làm mô hình | Tinh chỉnh chỉ trên dev; test chấm một lần khi đã chốt | Học thuộc tập test |
-| Chia theo nhóm | Theo tin, theo công ty, theo review | Cùng một tin ở cả train và test |
+| Chia theo nhóm | Theo tin, theo tên công việc, theo năm | Cùng một tin ở cả train và test |
 | Nhãn yếu và nhãn LLM không làm test | Chỉ dùng để huấn luyện | Chấm mô hình bằng chính lỗi của nhãn |
-| Test gán không có gợi ý máy | Dev có gợi ý, test thì không | Tập vàng thiên về baseline |
-| Luôn có baseline | Từ điển, độ phổ biến | Không biết mô hình hơn bao nhiêu |
-| κ trên khoảng 10% | Hai người gán độc lập | Tập vàng là ý riêng một người |
-| Bootstrap 95% và 3 seed | Kèm mọi chênh lệch | Gọi "tốt hơn" khi chỉ là may |
-| Đăng ký trước | Ghi cấu hình và quy tắc kết luận trước khi chạy; chấm test một lần | Chỉnh theo số test rồi chọn kết quả đẹp |
-| Người chấm không biết phương pháp | T3 | Ưu ái phương pháp mới |
+| Luôn có baseline | Từ điển, ngẫu nhiên, ngành công ty | Không biết mô hình hơn bao nhiêu |
+| Khoảng tin cậy cho mọi chênh lệch | Bootstrap ghép cặp, Wilson, Newcombe | Gọi "tốt hơn" khi chỉ là may |
+| Đăng ký trước | Ghi cấu hình và quy tắc kết luận trước khi chạy | Chỉnh theo số test rồi chọn kết quả đẹp |
+| Phiếu kiểm mù | Trộn đầu ra của các hệ, người chấm không biết dòng nào của hệ nào | Ưu ái phương pháp mới |
 | Tái lập | Bản chụp dữ liệu, seed, lệnh và commit cho mọi số | Số không kiểm được |
 
 ## 4. Bài học xuyên suốt
 
-1. **Chất lượng và quyền sử dụng dữ liệu quyết định phạm vi nhiều hơn mô hình.** Điều khoản của trang nguồn, lương bị ẩn và tag lẫn kỹ năng mềm đều giới hạn những gì kết luận được.
-2. **Định nghĩa nhãn là phần khó nhất của trích kỹ năng,** không phải mô hình. Guideline phải chốt nhiều quy tắc ranh giới mới gán nhất quán được.
-3. **Công cụ hỗ trợ gán nhãn có thể làm lệch đánh giá.** Gợi ý sẵn đẩy precision của tập dev lên, nên tập kiểm tra gán không có gợi ý.
-4. **Crawl lịch sự phải kiểm chứng bằng số** (mã HTTP), vì cấu hình mặc định có thể làm điều ngược lại.
-5. **Dữ liệu web lệch theo nguồn:** chủ yếu Hà Nội và TP.HCM, chỉ tin đang mở, chỉ một hai trang. Mọi kết luận về "thị trường" phải nêu giới hạn này.
-6. **Với trích kỹ năng, sửa nhãn huấn luyện hiệu quả hơn sửa mô hình.** Cho LLM gán nhãn huấn luyện theo đúng guideline của tập kiểm tra tăng F1 từ 0,617 lên 0,730 với chi phí dưới 1 USD. Guideline viết kỹ cho người gán dùng lại được cho máy gán.
-7. **Bố cục trang có thể thay cho nội dung.** Ở review, phần "điều thích" và "góp ý" đoán được cực tính khá tốt; baseline theo bố cục là phép kiểm tra cần có.
+1. **Định nghĩa nhãn quan trọng hơn mô hình.** Ở phân loại ngành, sửa nhãn huấn luyện tăng macro-F1 thêm 0,17; ở trích kỹ năng, nhãn LLM theo guideline tăng F1 từ 0,617 lên 0,730.
+2. **Từ điển viết cho một ngành không dùng được cho ngành khác.** Từ điển 200 kỹ năng IT đúng nhưng gần như không thấy gì ở du lịch hay y tế; mô hình mở từ vựng thấy nhiều hơn với precision ngang.
+3. **Dữ liệu công khai có giấy phép rõ thay được crawl quy mô nhỏ.** Đợt tự thu thập bị giới hạn bởi điều khoản và chống bot; Tinix cho 450 nghìn tin của mọi ngành trong 5 năm.
+4. **Cỡ mẫu lớn làm mọi chênh lệch đều "có ý nghĩa".** Cần thêm ngưỡng độ lớn (1 điểm cho kỹ năng, 4 điểm khi viết về đãi ngộ) để chỉ nêu thay đổi đáng kể.
+5. **Nhãn đại diện cho phép đánh giá gợi ý ở quy mô lớn** nhưng chỉ dùng để so các hệ với nhau, không cho biết người dùng thật có hài lòng không.
 
 ## 5. Hạn chế
 
-- Phần lớn nhãn do một người gán; κ chỉ đo trên khoảng 10% mỗi tập.
-- T3 chưa có log hành vi thật; kết luận dựa trên 20 hồ sơ do nhóm soạn và chấm mù, tập tin để chấm lấy từ một bản chụp.
-- Quyền sử dụng dữ liệu ITviec: điều khoản yêu cầu đồng ý bằng văn bản, trạng thái `<...>`. Kết quả T2 và phần ITviec của thu thập phụ thuộc vào điểm này.
-- Quy mô crawl nhỏ: 888 tin từ hai trang, 144 review từ 144 công ty (mỗi công ty chỉ hiện công khai khoảng một review). Tập kiểm tra T1 (1.000 câu) lấy từ một đợt crawl TopCV; chưa có tập kiểm tra từ trang thứ hai nên chưa biết mô hình lệch nguồn đến đâu.
-- Dữ liệu từ một đến hai trang, khoảng hai tháng tin đang mở, chỉ ngành IT; không suy rộng cho toàn thị trường. Các trang tuyển dụng khác bị loại vì điều khoản hoặc chống bot.
-- Review công khai gần như toàn tích cực nên ít ví dụ lời chê để đánh giá. Trong 144 review, 73 review điểm 5, 57 review điểm 4, 14 review điểm 3, không có review dưới 3 sao. Trên một mẫu thăm dò 16 công ty, các review bị làm mờ khi chưa đăng nhập (không crawl) có cả điểm 1 và 2 còn review công khai thì không, nên phần lời chê của tập crawl chủ yếu là góp ý nhẹ trong review điểm cao. Số nhãn lời chê của từng khía cạnh trong tập kiểm tra T2 rất ít (chỉ vài nhãn cho văn hóa và văn phòng), nên chỉ báo cáo F1 của lớp tiêu cực với những khía cạnh đủ nhãn.
-- Nhãn huấn luyện T1 phụ thuộc một dịch vụ LLM bên ngoài: một mô hình, gán một lần, chưa đo độ ổn định giữa các lần gán. Chỉ câu từ bộ dữ liệu công khai được gửi đi; câu crawl và câu kiểm tra không rời máy.
-- Một số câu kiểm tra T1 trùng nguyên văn câu huấn luyện (câu mẫu lặp giữa các tin); đã chấm lại khi bỏ các câu này, kết luận không đổi.
+- Phiếu kiểm trên Tinix do một người chấm; κ của tập ngành `<...>`. Trên Tinix chỉ đo precision của trích kỹ năng, chưa đo recall.
+- Mô hình trích kỹ năng huấn luyện và chấm trên tin IT; trên Tinix chỉ có phiếu kiểm precision cho mọi ngành.
+- Xu hướng theo năm phản ánh thành phần tin trên một nguồn dữ liệu; một phần thay đổi ở y tế có thể do cách gán ngành, chưa kiểm.
+- Đoạn kỹ năng mở từ vựng chưa gộp biến thể ("vi tính văn phòng" và "tin học văn phòng" là hai mục).
+- Gợi ý việc làm chỉ đánh giá bằng nhãn đại diện "cùng tên công việc", thiên về hệ dựa trên văn bản.
+- Nhãn huấn luyện trích kỹ năng phụ thuộc một dịch vụ LLM bên ngoài: một mô hình, gán một lần. Chỉ câu từ bộ dữ liệu công khai được gửi đi; câu kiểm tra không rời máy.
+- Tinix có giấy phép phi thương mại (CC BY-NC 4.0): chỉ dùng cho học tập và nghiên cứu.
 
 ## 6. Gợi ý trình tự trình bày (10 đến 15 phút)
 
-1. Bài toán và các câu hỏi nghiên cứu, mỗi câu ứng với một chủ đề web mining: 1 slide.
-2. Dữ liệu: nguồn, crawl lịch sự, đặc điểm tin và review: 2 slide.
-3. Tập gán nhãn và phương pháp đánh giá (bảng mục 3): 1 slide.
-4. Mỗi bài T1, T2, T3 một slide, thêm một slide cho đồ thị kỹ năng: phương pháp, bảng baseline so với phương pháp chính (có khoảng tin cậy), một điều rút ra.
-5. Demo hệ thống gợi ý: nhập hồ sơ, xem kỹ năng trích được, nhận 10 tin kèm kỹ năng khớp và còn thiếu, xem tóm tắt khía cạnh của công ty.
-6. Bài học và hạn chế: 1 slide.
+1. Bài toán, dữ liệu Tinix và các câu hỏi nghiên cứu: 1 đến 2 slide.
+2. Phân loại ngành: vì sao nhãn ngành có sẵn sai và sửa thế nào: 1 slide.
+3. Trích kỹ năng: nguồn nhãn huấn luyện, kết quả trên tập kiểm tra và trên Tinix: 1 đến 2 slide.
+4. Nhu cầu kỹ năng và đãi ngộ theo ngành, theo năm: 2 slide.
+5. Gợi ý việc làm và demo: nhập kỹ năng, nhận 10 tin kèm kỹ năng khớp, kỹ năng còn thiếu và đãi ngộ: 1 slide.
+6. Phương pháp đánh giá, bài học và hạn chế: 1 slide.

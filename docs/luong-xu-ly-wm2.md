@@ -1,6 +1,6 @@
 # Luồng xử lý T1 – trích kỹ năng từ tin tuyển dụng
 
-*Cập nhật 23/11/2026. Chỗ chưa đo để `<...>`.*
+*Cập nhật 06/12/2026. Chỗ chưa đo để `<...>`.*
 
 T1 nhận văn bản một tin tuyển dụng và trả về danh sách kỹ năng mà tin yêu cầu, kèm vị trí trong văn bản. Tài liệu này mô tả cách làm dữ liệu, nhãn, mô hình và cách đánh giá.
 
@@ -87,15 +87,16 @@ Ràng buộc của bước ④:
 
 ## 7. Khi dùng mô hình (suy luận)
 
-Với mỗi tin:
+1. Văn bản được tách dòng (với dữ liệu mất xuống dòng thì tách lại theo gạch đầu dòng), tách token, đưa qua PhoBERT để lấy đoạn kỹ năng. Chế độ dự phòng không có PhoBERT dùng khớp từ điển.
+2. **Chuẩn hóa:** đoạn được tra trong từ điển alias để ra tên chuẩn; không có trong từ điển thì giữ dạng viết thường của chính đoạn đó (mở từ vựng).
+3. Câu giống hệt nhau giữa các tin chỉ chạy mô hình một lần.
 
-1. **Tag nhà tuyển dụng** (nếu có) được tra trong từ điển để ra tên kỹ năng chuẩn; độ tin cậy 1,0.
-2. **Mô tả và yêu cầu** được tách dòng, tách token, đưa qua PhoBERT để lấy đoạn kỹ năng; độ tin cậy 0,8. Chế độ dự phòng không có PhoBERT dùng khớp từ điển; độ tin cậy 0,9.
-3. **Chuẩn hóa:** đoạn được tra trong từ điển alias để ra tên chuẩn; không có trong từ điển thì dùng tên sinh từ chính chữ của đoạn.
-4. **Bỏ trùng** đoạn cùng vị trí trong cùng một phần của tin.
+- Độ tin cậy trả về là mức cố định theo nguồn (mô hình 0,8, từ điển 0,9) để nơi dùng có thể lọc, **không** phải xác suất đã hiệu chỉnh.
+- Mô hình chạy được trên CPU. Với 2 luồng, trên 100 tin Tinix (trung bình 796 ký tự): p50 0,03 giây, p95 0,08 giây.
 
-- Độ tin cậy là mức cố định theo nguồn để nơi dùng có thể lọc, **không** phải xác suất đã hiệu chỉnh.
-- Mô hình chạy trên CPU. Với 2 luồng CPU, trả lời một văn bản dài cỡ một tin (khoảng 1.600 ký tự) mất p50 0,07 giây, p95 0,21 giây.
+## 7b. Áp dụng trên tin của mọi ngành
+
+Mô hình được chạy trên một mẫu phân tầng của bộ Tinix (48.226 tin, 15 ngành, 2022–2026). 70,6% đoạn tìm được không có trong từ điển 200 kỹ năng, trong đó có nhiều nghiệp vụ và phần mềm nghề ngoài IT như MISA, PLC, bóc tách khối lượng. Phiếu kiểm mù cho thấy precision 0,917 nếu tính cả lệch ranh giới và 0,767 nếu khớp chặt, so với 0,953 và 0,913 của từ điển. Recall trên dữ liệu này chưa đo.
 
 ## 8. Hạn chế
 
@@ -103,4 +104,4 @@ Với mỗi tin:
 - Một số câu test trùng nguyên văn câu train (câu mẫu lặp giữa các tin); đã chấm lại khi bỏ các câu này, kết luận không đổi.
 - Chuẩn hóa về bộ kỹ năng quốc tế (ESCO) mới làm một phần: `<...>` trên 200 kỹ năng.
 - Dev cao hơn test (0,797 so với 0,730), có thể do nhãn LLM trên văn bản VietJobs khớp dev (cũng là VietJobs) hơn văn bản TopCV.
-- Dữ liệu chỉ gồm tin IT đang mở trên một đến hai trang, trong khoảng hai tháng.
+- Dữ liệu huấn luyện và kiểm tra chỉ gồm tin IT; ngoài IT mới có phiếu kiểm precision (mục 7b), chưa có tập kiểm tra gán đầy đủ.

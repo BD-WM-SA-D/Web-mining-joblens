@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Chạy lại mọi số liệu chính thức của WM1, WM2, WM3, WM5, WM6 trong experiments/results.md, một lượt.
+# Chạy lại mọi số liệu chính thức trong experiments/results.md, một lượt: mô hình trích kỹ năng, luật đãi ngộ,
+# ABSA, và toàn bộ phần phân tích trên Tinix (ngành, kỹ năng, đãi ngộ, gợi ý việc làm).
 #
 #     bash experiments/run_all.sh                 # log ở data/logs/run_all-<ngày giờ>/
-#     ONLY='wm2_selftrain|wm3_stars' bash experiments/run_all.sh   # chỉ chạy các bước có tên khớp regex
+#     ONLY='tinix_|wm2_dict' bash experiments/run_all.sh   # chỉ chạy các bước có tên khớp regex
 #
-# Không crawl, không gửi request ra ngoài. Cần: dữ liệu trong data/ (snapshot, nhãn), Label Studio local
-# đang chạy (chỉ cho κ WM1), GPU nếu phải train lại PhoBERT (bỏ qua nếu model đã có).
+# Không crawl, không gửi request ra ngoài. Cần: dữ liệu trong data/ (Tinix, snapshot, nhãn), GPU nếu phải train
+# lại PhoBERT (bỏ qua nếu model đã có). Các bước chấm test chỉ tái lập số đã chốt: tham số đã cố định từ trước.
 # Mỗi bước ghi một file log; bước lỗi không dừng cả lượt, cuối cùng in danh sách bước lỗi.
 set -u
 cd "$(dirname "$0")/.."
@@ -30,11 +31,6 @@ py() { uv run python -m "$@"; }
 
 echo "commit: $(git rev-parse --short HEAD)$(git diff --quiet HEAD -- . ':!data' ':!experiments/runs' || echo -dirty)" | tee "$LOG/_tong.txt"
 
-# WM1 – dedup. Baseline: khóa tiêu đề + công ty. So: MinHash (baseline ∪ MinHash), MinHash cắt khung (tiêu đề mềm ∪ MinHash cắt khung).
-step wm1_dedup_nhan01  py crawler.eval_dedup
-step wm1_dedup_nhan02  py crawler.eval_dedup --labels data/annotation/dedup_batch1.relabeled.jsonl
-step wm1_kappa         py annotation.kappa_dedup score --from-ls 11
-
 # WM2 – trích kỹ năng. Baseline: từ điển alias. Hệ chính: PhoBERT trên nhãn yếu, 3 seed;
 # PhoBERT trên nhãn yếu từ tag giữ làm dòng so sánh (số cũ). Train lại chỉ khi thiếu model.
 step wm2_dict_test     py ie.baseline_dict --bio data/annotation/skill_test1.bio.jsonl --eval-set skill_test1 --split test --snapshot topcv_20261012
@@ -51,6 +47,9 @@ step wm2_selftrain_paired     py experiments.paired_wm2 --bio data/annotation/sk
 step wm2_diag          py experiments.diag_wm2
 step wm2_kappa         py annotation.kappa_skill
 
+# Đãi ngộ – luật từ khóa so với PhoBERT phân loại đa nhãn, trên tập test câu tự gán.
+step dai_ngo_rules     py ie.eval_dai_ngo --merged data/annotation/dai_ngo_main.merged.json --split data/annotation/dai_ngo_main.split.json --side test
+
 # WM3 – ABSA. Baseline: từ điển; mốc phụ: luật một dòng theo `section`. So: mô hình lai (từ điển + TF-IDF + LR).
 step wm3_cv            py absa.supervised cv --model all
 step wm3_test          py absa.supervised test --model hybrid
@@ -60,21 +59,26 @@ step wm3_diag          py experiments.diag_wm3
 step wm3_stars         py absa.company_eval --b 2000
 step wm3_kappa         py annotation.kappa_absa --a data/annotation/absa_test1.absa.jsonl --b data/annotation/absa_kappa1_p2.absa.jsonl
 
-# WM5 – gợi ý việc làm. Baseline: độ phổ biến. So: content-tfidf, hybrid. Log synthetic đã sửa (sinh lại, seed cố định).
-step wm5_events        py recsys.events
-step wm5_reco          py recsys.baseline --eval-set reco_synthetic
+# Tinix – làm sạch, phân loại ngành (nhãn yếu → mô hình → chấm trên tập người gán).
+step tinix_clean          py tinix.clean
+step tinix_ind_weak       py tinix.industry.weak_labels
+step tinix_ind_clf        py tinix.industry.clf
+step tinix_ind_ablation   py tinix.industry.ablation
+step tinix_ind_devconfirm py tinix.industry.dev_confirm
+step tinix_ind_test       py tinix.industry.score_test
+step tinix_ind_predict    py tinix.industry.predict
+step tinix_ind_kappa      py annotation.kappa_nganh
 
-# WM6 – đồ thị kỹ năng. Mốc: bậc có trọng số, đồ thị ngẫu nhiên giữ bậc, phép đếm đồng xuất hiện.
-step wm6_build         py graph.build --extractor dict
-step wm6_rank          py graph.analyze rank
-step wm6_cluster       py graph.analyze cluster --min-npmi 0.3 --n-null 100
-step wm6_stability     py graph.analyze stability --split source --min-npmi 0.3
-step wm6_rank_npmi     py graph.analyze rank --weight npmi
-step wm6_recommend     py graph.recommend
-
-# Nhu cầu kỹ năng (thống kê mô tả, không có baseline).
-step demand_top        py experiments.skill_demand --top 10 --min-jobs 15
-step demand_all        py experiments.skill_demand --all-categories
+# Tinix – kỹ năng, đãi ngộ theo ngành và năm; gợi ý việc làm (đánh giá offline bằng nhãn đại diện).
+step tinix_reco_queries   py tinix.reco queries
+step tinix_skills_dict    py tinix.skills dict
+[ -f data/tinix/skills_phobert_spans.parquet ] || step tinix_skills_phobert py tinix.skills phobert
+step tinix_skills_tables  py tinix.skills tables
+step tinix_skills_check   py tinix.skills score-check
+step tinix_benefits       py tinix.benefits run
+step tinix_benefits_check py tinix.benefits score-check
+step tinix_reco_dev       py tinix.reco dev
+step tinix_reco_test      py tinix.reco test
 
 echo | tee -a "$LOG/_tong.txt"
 if [ ${#FAILED[@]} -eq 0 ]; then echo "Xong, không bước nào lỗi. Log: $LOG" | tee -a "$LOG/_tong.txt"
