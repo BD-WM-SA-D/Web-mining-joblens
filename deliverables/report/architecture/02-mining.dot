@@ -1,0 +1,16 @@
+digraph G {graph [rankdir=LR, nodesep=.30,ranksep=.45,splines=ortho,pad=.10,bgcolor="transparent",outputorder=edgesfirst];
+node [shape=box,width=2.62,height=1.08,fixedsize=true,style=filled,penwidth=1.2,fontname="Arial"];
+edge [color="#507582",penwidth=1.55,arrowsize=.70];
+a [fillcolor="#E5EFFB",color="#83AACE",fontcolor="#123E69",label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD HEIGHT="27"></TD></TR><TR><TD><FONT POINT-SIZE="14"><B>Tinix đã làm sạch</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE="12">451.940 tin</FONT></TD></TR></TABLE>>];
+c [fillcolor="#E3F5EE",color="#7CC2AD",fontcolor="#093F3A",label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD HEIGHT="27"></TD></TR><TR><TD><FONT POINT-SIZE="14"><B>Phân ngành</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE="12">Sửa nhãn, TF-IDF và SVM</FONT></TD></TR></TABLE>>];
+e [fillcolor="#E3F5EE",color="#7CC2AD",fontcolor="#093F3A",label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD HEIGHT="27"></TD></TR><TR><TD><FONT POINT-SIZE="14"><B>Từ điển kỹ năng</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE="12">Toàn bộ tin</FONT></TD></TR></TABLE>>];
+g [fillcolor="#E3F5EE",color="#7CC2AD",fontcolor="#093F3A",label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD HEIGHT="27"></TD></TR><TR><TD><FONT POINT-SIZE="14"><B>PhoBERT</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE="12">Mẫu phân tầng 48.226 tin</FONT></TD></TR></TABLE>>];
+h [fillcolor="#075953",color="#075953",fontcolor="#FFFFFF",label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD HEIGHT="27"></TD></TR><TR><TD><FONT POINT-SIZE="14"><B>So sánh kỹ năng</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE="12">Tỷ lệ tin có đề cập</FONT></TD></TR></TABLE>>];
+i [fillcolor="#E3F5EE",color="#7CC2AD",fontcolor="#093F3A",label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD HEIGHT="27"></TD></TR><TR><TD><FONT POINT-SIZE="14"><B>Mục quyền lợi</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE="12">Tách theo câu</FONT></TD></TR></TABLE>>];
+j [fillcolor="#E3F5EE",color="#7CC2AD",fontcolor="#093F3A",label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD HEIGHT="27"></TD></TR><TR><TD><FONT POINT-SIZE="14"><B>Luật từ khóa</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE="12">11 nhóm đãi ngộ</FONT></TD></TR></TABLE>>];
+k [fillcolor="#075953",color="#075953",fontcolor="#FFFFFF",label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD HEIGHT="27"></TD></TR><TR><TD><FONT POINT-SIZE="14"><B>Thống kê đãi ngộ</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE="12">Theo ngành và năm</FONT></TD></TR></TABLE>>];
+a->c->g->h;
+a->e->h;
+a->i->j->k;
+c->k;
+}

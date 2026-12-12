@@ -1,0 +1,218 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{graphicx,fontspec,geometry,booktabs,xcolor,fancyhdr,hyperref}
+\geometry{margin=23mm,headheight=16pt}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\definecolor{sea}{HTML}{006C65}
+\hypersetup{colorlinks=true,urlcolor=sea}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\color{sea}JobLens}\fancyhead[R]{Khai phá dữ liệu web}\fancyfoot[R]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\raggedright
+\newcommand{\topic}[1]{\par\medskip{\sffamily\large\bfseries\color{sea}#1\par}}
+\begin{document}
+{\sffamily\Huge\bfseries Khai phá tin tuyển dụng và đánh giá công ty tại Việt Nam\par}
+\bigskip
+Nguyễn Hải Đăng  20235484\quad Lê Trung Dũng  20235489\quad Lê Nhật Hoàng  20235498\quad Lê Hoàng Tùng  20235572
+\topic{Tóm tắt}
+JobLens nghiên cứu cách chuyển văn bản tuyển dụng thành dữ liệu có thể so sánh giữa các ngành. Trên 1.000 câu kiểm tra, PhoBERT học từ nhãn do mô hình ngôn ngữ lớn tạo ra đạt F1 bằng 0,730, cao hơn mức 0,442 của từ điển. Khi áp dụng trên mẫu Tinix, nhóm ghi nhận tỷ lệ tin CNTT nhắc Python tăng từ 3,5\% năm 2022 lên 18,7\% năm 2025. Báo cáo cũng xem xét đãi ngộ, gợi ý việc làm và cảm xúc trong đánh giá công ty. Các kết quả mô tả nguồn tin quan sát được và có thể chịu ảnh hưởng của thay đổi cơ cấu nhà tuyển dụng.
+\topic{Câu hỏi và thiết kế nghiên cứu}
+Hai câu hỏi đầu kiểm tra khả năng xác định ngành nghề và trích xuất kỹ năng. Hai câu tiếp theo so sánh kỹ năng và đãi ngộ giữa các ngành theo thời gian. Hai câu cuối đánh giá việc xếp hạng tin khi thiếu lịch sử người dùng và phân tích ý kiến của người lao động trên tập đánh giá riêng.
+\topic{1. Nhóm giữ lại 451.940 tin sau khi làm sạch}
+Đợt thu thập ban đầu gồm 888 tin công nghệ thông tin (CNTT) trong khoảng hai tháng. Để so sánh 15 ngành qua nhiều năm, nhóm chuyển sang Tinix Vietnamese Job Descriptions, được phát hành theo giấy phép CC BY-NC 4.0.
+\begin{center}
+{\small\sffamily Số tin Tinix theo năm}\\[4pt]
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+Năm&Số tin\\\midrule
+2022&90.229\\
+2023&99.347\\
+2024&110.883\\
+2025&109.003\\
+Đầu 2026&42.478\\\bottomrule
+\end{tabular*}
+\end{center}
+Từ 606.878 tin gốc, nhóm loại tin ngắn và trùng lặp, rồi che thông tin liên hệ trong 12.979 tin.
+
+Nhóm chuẩn hóa Unicode và khoảng trắng, đối chiếu tiêu đề, công ty và mô tả để tìm bản trùng. Với các tin dùng chung mẫu mô tả, nhóm giữ bản mới nhất. Quy tắc này có thể làm giảm số tin ở những năm trước. Dữ liệu năm 2026 mới bao phủ một phần năm nên nhóm dừng phân tích xu hướng ở 2025.
+\clearpage
+\topic{Kiến trúc hệ thống JobLens}
+Dữ liệu đi theo hai hướng. Nhánh nghiên cứu đo chất lượng mô hình và phân tích xu hướng. Nhánh dịch vụ dựng chỉ mục trước để trả lời truy vấn mà không cần đọc lại toàn bộ mô tả công việc.
+\begin{center}
+\includegraphics[width=\linewidth]{architecture/01-overview.png}
+\par{\sffamily\small\bfseries Hình 1. Kiến trúc tổng thể của JobLens}
+\end{center}
+\topic{Dữ liệu lưu trong chỉ mục}
+Mô-đun \texttt{service/index.py} chuẩn hóa tên kỹ năng thành mã và bỏ qua tin không có kỹ năng. Mặc định, hệ thống dùng kết quả từ điển. Tùy chọn \texttt{--phobert} bổ sung đoạn trích cho những tin đã chạy mô hình. Với mỗi nhóm đãi ngộ, chỉ mục giữ câu bằng chứng đầu tiên đã che thông tin liên hệ.
+\topic{Hai điểm vào độc lập}
+\texttt{POST /v1/skills:extract} nhận văn bản và trả về các kỹ năng. Ứng dụng có thể chuyển danh sách mã kỹ năng sang \texttt{POST /v1/recommend} cùng nguyện vọng đãi ngộ. Người dùng có sẵn hồ sơ kỹ năng có thể gọi trực tiếp chức năng gợi ý.
+
+Theo \texttt{service/app.py}, một tin phải trùng ít nhất một kỹ năng mới được xét. Nếu có nguyện vọng, \texttt{service/preference.py} cộng điểm theo tỷ lệ nguyện vọng được đáp ứng. Kết quả có thể kèm kỹ năng khớp, kỹ năng còn thiếu và câu mô tả quyền lợi.
+\topic{Phạm vi của kết quả đánh giá}
+Cấu hình TF-IDF có ưu tiên ngành ở mục 7 thuộc thí nghiệm ngoại tuyến. Dịch vụ trong phiên bản này dùng độ trùng kỹ năng và ưu tiên đãi ngộ. Cần chấm riêng cấu hình đang phục vụ trước khi dùng số liệu thực nghiệm để mô tả chất lượng sản phẩm.
+\clearpage\topic{2. Sửa nhãn huấn luyện giúp SVM phân ngành tốt hơn}
+Nhóm dùng luật theo tiêu đề để sửa những nhãn có độ tin cậy cao. SVM tuyến tính học từ đặc trưng TF-IDF của mô tả và yêu cầu. Khi dự đoán, mô hình chỉ đọc hai trường này. Cách tách vai trò của tiêu đề giúp kiểm tra liệu nội dung tin có đủ để phân ngành hay không.
+\begin{center}
+{\small\sffamily Macro-F1 trên 150 tin do người gán nhãn}\\[4pt]
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+Phương pháp&Macro-F1\\\midrule
+Nhãn ngành công ty&0,704\\
+Thêm luật khi dự đoán&0,827\\
+Sửa nhãn trước khi học&0,876\\\bottomrule
+\end{tabular*}
+\end{center}
+Một ngân hàng có thể tuyển lập trình viên. Nếu dùng ngành của ngân hàng làm nhãn, mô hình sẽ học sai chức năng của vị trí này.
+
+Trên mẫu phân tầng năm 2025–2026, mô hình sau khi sửa nhãn đạt độ chính xác 91,3\%. Khoảng tin cậy 95\% của macro-F1 là [0,774, 0,936]. Macro-F1 cho mỗi ngành trọng số bằng nhau. Tin các năm 2022–2024 từng tham gia huấn luyện nên chất lượng trên các năm này cần được kiểm tra riêng.
+\topic{3. PhoBERT tìm thấy nhiều kỹ năng hơn từ điển}
+Nhóm tính một dự đoán là đúng khi cả điểm đầu và điểm cuối của cụm kỹ năng khớp với nhãn chuẩn. F1 là trung bình điều hòa của precision và recall. Ví dụ, nếu nhãn chuẩn là “kế toán tổng hợp” thì dự đoán “kế toán” vẫn bị tính sai.
+\begin{center}
+{\small\sffamily F1 khi khớp đúng ranh giới trên 1.000 câu}\\[4pt]
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+Phương pháp&F1\\\midrule
+Từ điển&0,442\\
+PhoBERT với nhãn yếu&0,562\\
+PhoBERT tự huấn luyện&0,617\\
+PhoBERT với nhãn LLM&0,730\\\bottomrule
+\end{tabular*}
+\end{center}
+Độ bao phủ tăng từ 31,5\% lên 73,4\%. Độ chính xác của các đoạn trích giảm nhẹ từ 74,2\% xuống 72,5\%.
+
+Khi giữ kiến trúc PhoBERT và thay nhãn tự huấn luyện bằng nhãn do mô hình ngôn ngữ lớn (LLM) gán theo hướng dẫn, F1 tăng từ 0,109 đến 0,117 qua ba lần khởi tạo. Khoảng tin cậy bootstrap ghép cặp theo tin đều nằm trên 0. Kết quả cho thấy nguồn nhãn đóng vai trò quan trọng trong thí nghiệm này.
+\clearpage\topic{4. Mức cải thiện khác nhau giữa các ngành}
+Nhóm lấy tối đa 600 tin trong mỗi tổ hợp ngành và năm. Bảng so sánh tỷ lệ tin mà mỗi phương pháp tìm thấy ít nhất một kỹ năng. Một tin có thể chứa nhiều kỹ năng và chỉ cần một dự đoán để được tính vào tỷ lệ này.
+\begin{center}
+{\small\sffamily Tỷ lệ tin có ít nhất một kỹ năng trên mẫu 48.226 tin}\\[4pt]
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Ngành&Từ điển&PhoBERT\\\midrule
+Sản xuất&27\%&81\%\\
+Marketing&50\%&91\%\\
+Xây dựng&63\%&92\%\\
+CNTT&81\%&95\%\\\bottomrule
+\end{tabular*}
+\end{center}
+Ở ngành sản xuất, PhoBERT tìm thấy kỹ năng trong 81\% số tin, gấp ba lần tỷ lệ của từ điển.
+
+Trong phép kiểm mù, một người đánh giá 300 đoạn do PhoBERT trích và 150 đoạn từ từ điển. Vì tỷ lệ tin có kết quả không phản ánh trực tiếp độ đúng, cần kiểm tra thủ công những cụm mới trước khi đưa vào từ điển dùng chung.
+\topic{5. Python và CapCut xuất hiện thường xuyên hơn}
+Với từng ngành và năm, nhóm chia số tin nhắc kỹ năng ít nhất một lần cho tổng số tin trong mẫu của ngành và năm đó. Việc một tin lặp lại tên công cụ nhiều lần không làm tăng trọng số của tin.
+\begin{center}
+{\small\sffamily Tỷ lệ tin trong từng ngành có nhắc đến kỹ năng}\\[4pt]
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Chỉ tiêu&2022&2025\\\midrule
+CNTT · Python&3,5\%&18,7\%\\
+CNTT · SQL&6,7\%&19,2\%\\
+Marketing · CapCut&0,7\%&15,2\%\\
+Marketing · Canva&1,3\%&13,2\%\\
+Thiết kế · Figma&2,3\%&10,0\%\\\bottomrule
+\end{tabular*}
+\end{center}
+Tỷ lệ tin CNTT nhắc Python tăng 15,2 điểm phần trăm. Trong marketing, tỷ lệ nhắc CapCut tăng 14,5 điểm.
+
+Nhóm dùng khoảng tin cậy Newcombe cho hiệu hai tỷ lệ và yêu cầu khoảng này loại trừ 0, đồng thời chênh lệch tuyệt đối phải đạt ít nhất một điểm phần trăm. Hai mốc đầu và cuối chưa cho biết nhu cầu có tăng đều qua từng năm hay không.
+\clearpage\topic{6. Tin y tế nhắc nhiều hơn đến cơ hội thăng tiến}
+Nhóm xây dựng luật từ khóa ở cấp câu cho 11 nhóm đãi ngộ. Trên 230 câu kiểm tra, luật đạt macro-F1 bằng 0,861. PhoBERT đa nhãn chưa cho thấy cải thiện rõ ràng qua ba lần khởi tạo nên nhóm giữ phương án luật.
+\begin{center}
+{\small\sffamily Tỷ lệ tin có đề cập từng nhóm đãi ngộ}\\[4pt]
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Chỉ tiêu&2022&2025\\\midrule
+Y tế · Thăng tiến&28\%&42\%\\
+Y tế · Đào tạo&51\%&64\%\\
+CNTT · Nghỉ phép và hoạt động nhóm&62\%&75\%\\\bottomrule
+\end{tabular*}
+\end{center}
+Tỷ lệ nhắc đến thăng tiến trong ngành y tế tăng 14 điểm phần trăm. Khi gộp các ngành, không nhóm đãi ngộ nào thay đổi quá 4 điểm.
+
+Kiểm mù trên Tinix cho precision chung 89,5\%, riêng nhóm “phúc lợi khác” chỉ đạt 45\% nên nhóm loại mục này khỏi phân tích. Trong 60 câu mà luật bỏ qua, 55\% vẫn chứa thông tin đãi ngộ. Tần suất đề cập phản ánh nội dung quảng bá của nhà tuyển dụng và chưa xác nhận quyền lợi thực nhận.
+\topic{7. Biết ngành mong muốn giúp xếp hạng tốt hơn}
+Mỗi hồ sơ mô phỏng lấy ít nhất hai kỹ năng từ một tin năm 2025. Hệ thống xếp hạng 42.478 tin năm 2026 theo mô tả và yêu cầu. Nhóm chọn tham số trên 874 truy vấn riêng, không dùng chung tên nghề với tập kiểm tra.
+\begin{center}
+{\small\sffamily nDCG@10 trên 1.566 truy vấn kiểm tra}\\[4pt]
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+Phương pháp&nDCG@10\\\midrule
+Trùng kỹ năng theo IDF&0,013\\
+BM25&0,042\\
+TF-IDF&0,047\\
+TF-IDF có ưu tiên ngành&0,064\\\bottomrule
+\end{tabular*}
+\end{center}
+Ưu tiên tin cùng ngành giúp nDCG@10 tăng 36\% tương đối. Điểm tuyệt đối vẫn thấp vì nhóm chỉ coi tin trùng tên nghề chuẩn hóa là phù hợp.
+
+nDCG@10 cho điểm cao hơn khi kết quả phù hợp xuất hiện gần đầu danh sách. Mức tăng 0,017 có khoảng tin cậy 95\% từ 0,014 đến 0,020. Precision@10 của cấu hình tốt nhất là 0,059. Cần người tìm việc đánh giá trực tiếp vì các tên nghề khác nhau vẫn có thể mô tả cùng công việc.
+\clearpage\topic{8. Mô hình còn bỏ sót gần một nửa lời chê}
+Câu minh họa “Lương tốt nhưng thường xuyên phải tăng ca” thể hiện hai nhận định trái chiều. Nhóm dùng từ điển để xác định khía cạnh rồi dùng hồi quy logistic để phân biệt nhận xét tích cực và tiêu cực. Tập kiểm tra được chia theo bài đánh giá để các câu trong cùng bài không rơi vào hai tập.
+\begin{center}
+{\small\sffamily Macro-F1 phân loại cảm xúc trên 348 câu}\\[4pt]
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+Phương pháp&Macro-F1\\\midrule
+Từ điển cảm xúc&0,518\\
+Luật theo mục đánh giá&0,583\\
+Hồi quy logistic&0,590\\\bottomrule
+\end{tabular*}
+\end{center}
+Mô hình nhận ra 53,3\% lời chê. Chênh lệch macro-F1 so với luật dựa vào bố cục trang chỉ là 0,007.
+
+F1 nhận diện khía cạnh là 0,753 cho cả ba cấu hình. Chênh lệch nhỏ về cảm xúc chưa đủ để khẳng định mô hình vượt trội. Nên kiểm tra riêng câu phủ định, câu nhiều ý và những lời phê bình gián tiếp trước khi tổng hợp điểm theo công ty.
+
+\topic{9. Kết luận và hướng kiểm chứng}
+Kết quả rõ nhất là việc sửa nhãn huấn luyện giúp phân ngành tốt hơn, còn PhoBERT phát hiện được nhiều cụm kỹ năng mà từ điển bỏ qua. Hai bước có liên hệ trực tiếp. Nếu tin lập trình viên tại ngân hàng bị xếp sang tài chính, cả tử số lẫn mẫu số của tỷ lệ kỹ năng theo ngành đều có thể thay đổi.
+
+Nhóm cần ưu tiên chấm độc lập một mẫu tin ở từng năm và báo cáo độ đồng thuận giữa hai người gán nhãn. Sau đó, có thể tính lại xu hướng trên nhóm doanh nghiệp xuất hiện ở cả hai mốc để kiểm tra ảnh hưởng của cơ cấu mẫu. Với hệ gợi ý, nên so sánh hai danh sách đã ẩn tên phương pháp và yêu cầu người dùng chọn những tin họ thực sự muốn ứng tuyển.
+\topic{Nguồn dữ liệu và khả năng tái lập}
+Le và cộng sự. \emph{CareerPathKG}, EACL 2026 Industry Track. Bộ Tinix Vietnamese Job Descriptions, CC BY-NC 4.0. Thông tin thư mục theo tài liệu dự án.
+
+\href{https://github.com/BD-WM-SA-D/Web-mining-joblens/blob/38039e5/docs/danh-gia-wm.md}{JobLens, khung đánh giá tại phiên bản 38039e5}. Các mục 2.1–2.7 cung cấp số liệu cho tám bảng trong báo cáo. Danh sách thành viên lấy từ README của cùng phiên bản.
+
+Báo cáo tổng hợp kết quả đã ghi trong kho mã. Nhóm cần lưu kèm tập chia, cấu hình, phiên bản trọng số và đầu ra dự đoán để có thể kiểm tra độc lập. Bản tổng hợp này chưa chạy lại các thí nghiệm. Tài liệu nguồn còn để trống hệ số đồng thuận giữa người gán nhãn ngành.
+\clearpage
+\topic{Phụ lục A. Xử lý dữ liệu và dịch vụ}
+\begin{center}
+\includegraphics[width=\linewidth]{architecture/02-mining.png}
+\par{\sffamily\small\bfseries Hình 2. Từ tin tuyển dụng đến thống kê theo ngành}
+\end{center}
+Từ điển chạy trên toàn bộ tin. PhoBERT chạy trên mẫu phân tầng gồm 48.226 tin.
+\par{\small\textit{Mã nguồn liên quan.} tinix/clean.py, tinix/industry/, tinix/skills.py, tinix/benefits.py}
+\medskip
+\begin{center}
+\includegraphics[width=\linewidth]{architecture/03-service.png}
+\par{\sffamily\small\bfseries Hình 3. Hai điểm vào của dịch vụ FastAPI}
+\end{center}
+Mũi tên nét đứt thể hiện bước tùy chọn. Người dùng có thể gửi trực tiếp hồ sơ kỹ năng.
+\par{\small\textit{Mã nguồn liên quan.} service/app.py, service/index.py, service/skills.py}
+\medskip
+\clearpage
+\topic{Phụ lục B. Gợi ý việc làm và kiểm chứng}
+\begin{center}
+\includegraphics[width=\linewidth]{architecture/04-ranking.png}
+\par{\sffamily\small\bfseries Hình 4. Cách dịch vụ chọn và xếp hạng tin}
+\end{center}
+Chỉ tin trùng ít nhất một kỹ năng mới được xét. Ưu tiên đãi ngộ có thể thay đổi thứ hạng.
+\par{\small\textit{Mã nguồn liên quan.} service/app.py, service/preference.py}
+\medskip
+\begin{center}
+\includegraphics[width=\linewidth]{architecture/05-evaluation.png}
+\par{\sffamily\small\bfseries Hình 5. Đánh giá ngoại tuyến và mô phỏng người dùng}
+\end{center}
+Điểm xếp hạng đến từ tập kiểm tra. Mô phỏng dùng các giả định hành vi để kiểm tra thêm.
+\par{\small\textit{Mã nguồn liên quan.} tinix/reco.py, sim/market.py, sim/run.py, sim/interact.py, sim/sensitivity.py}
+\medskip
+\clearpage
+\topic{Phụ lục C. Phân tích ý kiến người lao động}
+\begin{center}
+\includegraphics[width=\linewidth]{architecture/06-absa.png}
+\par{\sffamily\small\bfseries Hình 6. Phân tích ý kiến trong đánh giá công ty}
+\end{center}
+Một câu có thể khen lương và chê thời gian làm việc. Hai nhiệm vụ được chấm riêng.
+\par{\small\textit{Mã nguồn liên quan.} absa/lexicon.py, absa/supervised.py, absa/score.py, absa/company\_eval.py}
+\medskip
+
+\topic{Ví dụ đọc kết quả}
+Với câu “Lương tốt nhưng thường xuyên phải tăng ca”, hệ thống cần xác định chủ đề được nhắc tới và phân biệt thái độ đối với từng chủ đề. Đây là ví dụ minh họa. Muốn biết mô hình có xử lý đúng một câu cụ thể hay không, cần đối chiếu dự đoán với nhãn thủ công.
+\topic{Cách đọc sơ đồ}
+Màu xanh lam biểu thị dữ liệu đầu vào. Màu xanh nhạt biểu thị các bước xử lý hoặc kết quả trung gian. Màu xanh đậm biểu thị đầu ra. Mũi tên chỉ hướng truyền dữ liệu hoặc thứ tự xử lý. Các sơ đồ được dựng bằng Graphviz với biểu tượng Lucide.
+\end{document}
