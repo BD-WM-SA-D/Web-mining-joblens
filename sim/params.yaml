@@ -1,0 +1,155 @@
+# Parameter file for the synthetic job-seeker generator.
+#
+# Every number carries a tier:
+#   A official statistics | B recruiter / platform / HR surveys | C papers, public datasets
+#   D press summaries (UNVERIFIED unless checked) | F foreign benchmark (never read as Vietnamese)
+# `assumption: true` means no source backs the value; it is carried as a low/mid/high range.
+# Parameters under `scenarios` change with --scenario; parameters under `fixed` use `mid` in every
+# scenario but keep their range on record.
+#
+# Do not replace a value in `evidence` without a new source.
+
+config:
+  target_market: Vietnam
+  segment: "users of Vietnamese online job boards, all 15 Tinix industries (default: no segment filter)"
+  industries: all
+  tinix_snapshot: tinix_20261201
+  market_years: [2025, 2026]
+
+evidence:
+  trained_share_labour_force: {value: {"2024": 0.284, "Q1/2026": 0.296}, tier: A, source: NSO}
+  university_share_employed: {value: 0.136, tier: A, source: "NSO 2024 report", note: "snippet is ambiguous; verify the table"}
+  youth_15_24_share_labour_force: {value: 0.096, tier: A, source: "NSO 2024 report"}
+  youth_unemployment: {value: {"2024": 0.0792, "2025": 0.086, "2025_urban": 0.112, "2025_rural": 0.070}, tier: A, source: NSO}
+  informality_rate: {value: [0.62, 0.69], tier: A, source: "NSO / ILO", note: "definitions differ; carried as a range"}
+  mean_monthly_income_q1_2026_mvnd: {value: {all: 9.0, male: 10.1, female: 7.7, urban: 10.7, rural: 7.9}, tier: A, source: "NSO press summary", note: "verify the original release"}
+  ict_sector_income_q3_2025_mvnd: {value: 14.3, tier: D, source: "Vietnam Briefing", note: UNVERIFIED}
+  actively_seeking_share: {value: [0.28, 0.42], tier: B, source: "Navigos 2025 (0.42); another survey 0.281 actively seeking, 0.77 open"}
+  open_if_attractive_share: {value: 0.487, tier: B, source: "same survey as the 0.281 figure"}
+  p_expects_raise_over_25pct: {value: 0.35, tier: B, source: "Robert Walters 2026"}
+  p_realised_same_salary_after_switch: {value: 0.26, tier: B, source: "TopCV 2024"}
+  p_realised_pay_cut_after_switch: {value: 0.13, tier: B, source: "Navigos / VietnamWorks 2025"}
+  employer_wants_1_3_years: {value: 0.5547, tier: B, source: APCDA}
+  employer_wants_3_5_years: {value: 0.2736, tier: B, source: APCDA}
+  it_new_hire_median_salary_2024_mvnd: {value: {new_hire: 11.0, new_hire_before: 15.0, "4plus_years": 35.0, it_manager: 52.0}, tier: B, source: "TopCV 2024"}
+  top_switch_motive_pay: {value: 0.79, tier: B, source: "Navigos Talent Guide 2025, n ~ 3,400"}
+  post_tet_search_surge: {value: qualitative, tier: B, note: "needs hard data"}
+  view_to_apply_us: {value: 0.06, tier: F, source: "CareerPlug 2025 (US)"}
+  apply_to_interview_us: {value: 0.03, tier: F, source: "CareerPlug 2025 (US)"}
+  interview_to_hire_us: {value: 0.27, tier: F, source: "CareerPlug 2025 (US)"}
+  easy_apply_effect_us: {value: {easy_apply: 0.22, standard: 0.13}, tier: F, source: "JobScore (US)"}
+  # Added 2026-12-12 from papers read in full (job seekers actively searching, UK / US).
+  weekly_funnel_uk_lab:
+    {value: {listed: 498, viewed: 25, saved: 10, applied: 3.3, interviews: 0.094}, tier: F,
+     source: "Belot, Kircher, Muller 2019 (IZA DP 10068) Table 5, control group, weeks 1-3, Edinburgh, n=155",
+     note: "viewed/listed ~0.050, applied/viewed ~0.13, interviews/applied ~0.028"}
+  weekly_applications_us:
+    {value: {mean: 1.9, week1: 2.3, week4: 1.2}, tier: F,
+     source: "Faberman, Kudlyak 2019 (FRBSF WP 2016-13), Snagajob, 4.77M job seekers",
+     note: "just under 95% of applications within own metro area; just over 60% to the modal occupation"}
+  distance_apply_us:
+    {value: 0.35, tier: F, source: "Marinescu, Rathelot 2018 (AEJ Macro)",
+     note: "job seekers are 35% less likely to apply to a job 10 miles away"}
+  # Removed on purpose: "apply ~10-20% of clicked jobs" has no source and exceeds the benchmarks above.
+
+scenarios:
+  actively_seeking:
+    {low: 0.28, mid: 0.35, high: 0.42, tier: B, source: "evidence.actively_seeking_share; mid is the midpoint"}
+  click_rate:
+    {low: 0.02, mid: 0.05, high: 0.10, tier: C, assumption: true,
+     note: "impression -> click on a Vietnamese job feed; no defensible public source; placeholder until a pilot"}
+  view_to_apply:
+    {low: 0.04, mid: 0.06, high: 0.08, tier: F, source: "CareerPlug 2025 (US) 0.06, range x2/3..x4/3"}
+  apply_to_interview:
+    {low: 0.02, mid: 0.03, high: 0.04, tier: F, assumption: true, note: "CareerPlug 0.03 with the same x2/3..x4/3 rule"}
+  interview_to_hire:
+    {low: 0.18, mid: 0.27, high: 0.36, tier: F, assumption: true, note: "CareerPlug 0.27 with the same x2/3..x4/3 rule"}
+  # Platform reweighting (rule 2). `low` stays closer to the labour force, `high` skews harder.
+  urban_share:
+    {low: 0.70, mid: 0.80, high: 0.90, tier: C, assumption: true, note: "platform users skew urban; no platform data"}
+  age_weights:
+    buckets: [[18, 21], [22, 24], [25, 29], [30, 34], [35, 39], [40, 49], [50, 60]]
+    low: [0.08, 0.14, 0.24, 0.20, 0.14, 0.14, 0.06]
+    mid: [0.06, 0.18, 0.30, 0.22, 0.12, 0.09, 0.03]
+    high: [0.05, 0.22, 0.34, 0.22, 0.10, 0.06, 0.01]
+    tier: C
+    assumption: true
+    note: "skewed toward 22-35; labour-force youth (15-24) share is 0.096 [A]"
+  education_weights:
+    levels: [thpt, trung_cap, cao_dang, dai_hoc, sau_dai_hoc]
+    low: [0.40, 0.12, 0.13, 0.31, 0.04]
+    mid: [0.25, 0.12, 0.15, 0.42, 0.06]
+    high: [0.15, 0.10, 0.15, 0.52, 0.08]
+    tier: C
+    assumption: true
+    note: "before conditioning on age; labour force: university 0.136 [A], trained 0.284 [A]"
+  unemployed_platform_multiplier:
+    {low: 1.0, mid: 1.5, high: 2.0, tier: C, assumption: true,
+     note: "unemployed people are over-represented among job-board users"}
+
+fixed:
+  male_share: {low: 0.45, mid: 0.50, high: 0.55, tier: C, assumption: true}
+  unemployment_age_25_plus: {low: 0.02, mid: 0.03, high: 0.04, tier: C, assumption: true, note: "not in the register; add the NSO figure when checked"}
+  career_switcher_share: {low: 0.10, mid: 0.15, high: 0.20, tier: C, assumption: true, note: "share of employed seekers with at least 1 year of experience"}
+  gap_mean: {low: 0.10, mid: 0.15, high: 0.20, tier: C, assumption: true, note: "mean of the expectation gap; sd is solved so that P(gap > 0.25) = 0.35"}
+  experience_beta_shape: {low: 1.5, mid: 2.0, high: 3.0, tier: C, assumption: true, note: "Beta(a, a) position between min and max feasible years"}
+  seniority_exp_percentile: {low: 10, mid: 25, high: 50, tier: C, assumption: true, note: "min years for lead and above = this percentile of the experience Tinix postings require for the level; intern and staff = 0"}
+  intern_max_age: {low: 23, mid: 24, high: 25, tier: C, assumption: true}
+  # graduation age per education level: structure of the Vietnamese education system
+  graduation_age: {thpt: 18, trung_cap: 20, cao_dang: 21, dai_hoc: 22, sau_dai_hoc: 24, tier: C, note: "structural; individual paths vary by 1-2 years"}
+  salary_round_mvnd: {low: 0.5, mid: 0.5, high: 1.0, tier: C, assumption: true, note: "people state round numbers"}
+  sessions_per_week:
+    {high: {low: 3.0, mid: 4.0, high: 6.0}, medium: {low: 1.5, mid: 2.0, high: 3.0}, low: {low: 0.3, mid: 0.5, high: 1.0},
+     tier: C, assumption: true, note: "Poisson mean by urgency bucket"}
+  session_minutes_median: {low: 8, mid: 12, high: 18, tier: C, assumption: true, note: "lognormal, sigma 0.5"}
+  post_tet_multiplier: {low: 1.2, mid: 1.5, high: 2.0, tier: B, assumption: true, note: "surge is qualitative [B]; size is an assumption; window ~4-6 weeks after Tet"}
+  channels:
+    tier: C
+    assumption: true
+    p: {job_board: 1.0, facebook_groups: {low: 0.35, mid: 0.50, high: 0.65}, referral: {low: 0.25, mid: 0.35, high: 0.45},
+        linkedin: {low: 0.10, mid: 0.20, high: 0.30}, company_website: {low: 0.10, mid: 0.20, high: 0.30}, zalo_groups: {low: 0.10, mid: 0.20, high: 0.30}}
+    note: "linkedin doubled for IT/university; facebook/zalo groups doubled-capped for THPT/trung cap"
+  urgency_click_multiplier: {high: 1.3, medium: 1.0, low: 0.6, range: "+/-0.2 each", tier: C, assumption: true}
+  apply_style_multiplier: {selective: 0.6, stretch_seeker: 1.0, spray_and_pray: 2.0, range: "+/-30% each", tier: C, assumption: true}
+  near_duplicate_cosine: {low: 0.90, mid: 0.92, high: 0.95, tier: C, assumption: true}
+  market_cell_min_n: {low: 20, mid: 30, high: 50, tier: C, assumption: true, note: "fallback to a coarser cell below this"}
+
+# Interaction with a recommender (sim/interact.py). All ASSUMPTION; every run uses `mid`.
+interaction:
+  weeks: {low: 2, mid: 4, high: 8, tier: C, assumption: true}
+  page_size: {low: 10, mid: 10, high: 20, tier: C, assumption: true, note: "jobs shown per session"}
+  min_weekly_sessions: {low: 0.1, mid: 0.25, high: 0.5, tier: C, assumption: true, note: "Poisson mean floor for people whose profile says 0 sessions"}
+  position_bias: {note: "1 / log2(rank + 1), rank from 1", tier: C, assumption: true}
+  relevance_gamma: {low: 1.0, mid: 2.0, high: 3.0, tier: C, assumption: true, note: "click weight = relevance ** gamma"}
+  fit_floor: {low: 0.01, mid: 0.02, high: 0.05, tier: C, assumption: true, note: "curiosity clicks on poor matches"}
+  salary_exponent: {low: 2.0, mid: 3.0, high: 4.0, tier: C, assumption: true, note: "factor (pay / expectation) ** k when pay < expectation"}
+  salary_unknown_factor: {low: 0.5, mid: 0.7, high: 0.9, tier: C, assumption: true}
+  salary_hard_floor: {low: 0.6, mid: 0.7, high: 0.8, tier: C, assumption: true, note: "no application when posted max pay < this x expectation"}
+  other_province_factor: {low: 0.05, mid: 0.15, high: 0.3, tier: C, assumption: true,
+                          note: "direction supported by evidence.distance_apply_us and weekly_applications_us (95% within metro)"}
+  level_factor: {same: 1.0, one_step: 0.5, two_plus: 0.15, unknown: 0.8, range: "+/-50% each", tier: C, assumption: true}
+  industry_factor: {same: 1.0, previous: 0.8, other: 0.5, range: "+/-0.2 each", tier: C, assumption: true}
+  gate_below_threshold: {selective: 0.1, stretch_seeker: 0.3, spray_and_pray: 1.0, stretch_slack: 0.2, range: "+/-50% each", tier: C, assumption: true}
+  employer_under_experience_factor: {low: 0.3, mid: 0.5, high: 0.7, tier: C, assumption: true}
+  employer_over_salary_factor: {low: 0.4, mid: 0.6, high: 0.8, tier: C, assumption: true, note: "hire factor when expectation > 1.1 x posted max pay"}
+  reference_system: {value: "tfidf+ngành", tier: C, assumption: true, note: "funnel constants are calibrated so this system reproduces the scenario rates"}
+  replications: {low: 3, mid: 5, high: 10, tier: C, assumption: true}
+  # Added 2026-12-12 (deviation from the 2026-12-11 registration, see results.md). Used per scenario.
+  calibration_targets:
+    click_to_apply:
+      {low: 0.087, mid: 0.13, high: 0.173, tier: F,
+       source: "evidence.weekly_funnel_uk_lab applied/viewed 3.3/25, range x2/3..x4/3; replaces scenarios.view_to_apply in the interaction run"}
+    weekly_applications_active:
+      {low: 1.2, mid: 1.9, high: 3.3, tier: F,
+       source: "evidence.weekly_applications_us week 4 / mean; evidence.weekly_funnel_uk_lab applied",
+       note: "mean applications per week of actively seeking users on the reference system; reached by pages per session"}
+  pages_per_session_max: {value: 60, tier: C, assumption: true, note: "upper bound of the search over pages of page_size jobs"}
+  list_len: {value: 10000, tier: C, assumption: true, note: "jobs ranked per system and user; users who reach the end see nothing more. Raised from 2500 on 2026-12-12 (41% of low users ran out)"}
+  oracle_candidates: {value: 1200, tier: C, assumption: true, note: "top-k of each system pooled with the same number of random jobs; the oracle list then continues with the rest of the reference list"}
+
+validation:
+  age_jsd_max: 0.01
+  chi2_p_min: 0.01
+  gap_share_tolerance: 0.04
+  resample_max_tries: 5
+  review_rejection_expected: [0.0, 0.05]

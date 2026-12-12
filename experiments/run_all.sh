@@ -79,6 +79,8 @@ step tinix_benefits       py tinix.benefits run
 step tinix_benefits_check py tinix.benefits score-check
 step tinix_reco_dev       py tinix.reco dev
 step tinix_reco_test      py tinix.reco test
+step tinix_reco_geo_dev   py tinix.reco geo-dev
+step tinix_reco_geo_test  py tinix.reco geo-test
 
 echo | tee -a "$LOG/_tong.txt"
 if [ ${#FAILED[@]} -eq 0 ]; then echo "Xong, không bước nào lỗi. Log: $LOG" | tee -a "$LOG/_tong.txt"

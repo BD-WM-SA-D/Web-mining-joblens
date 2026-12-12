@@ -49,6 +49,17 @@ uv run --group ml python -m tinix.skills phobert # kỹ năng bằng PhoBERT, m�
 uv run python -m tinix.skills tables             # bảng nhu cầu kỹ năng
 uv run python -m tinix.benefits run              # đãi ngộ theo ngành và năm
 uv run python -m tinix.reco dev                  # chọn tham số gợi ý trên dev
+uv run python -m tinix.reco geo-dev              # chọn trọng số tỉnh và lương trên dev
+```
+
+Mô phỏng người tìm việc ảo là phần kiểm chứng thêm cho bài gợi ý, không thay đánh giá offline. Bước sinh hồ sơ ảo gọi LLM nên cần `OPENAI_API_KEY` trong `.env`; chạy lại cùng thư mục thì dùng lại kết quả đã lưu.
+
+```bash
+uv run python -m sim.market                             # bảng thị trường từ Tinix
+uv run python -m sim.run --n 500 --out data/sim/run1    # sinh hồ sơ ảo và kiểm tra phân phối
+uv run python -m sim.interact --run data/sim/run1       # mô phỏng xem, nộp, được nhận với từng hệ gợi ý
+uv run python -m sim.sensitivity run                    # độ nhạy: đổi từng giả định một
+uv run python -m sim.sensitivity summary                # gộp bảng độ nhạy
 ```
 
 `experiments/run_all.sh` chạy lại toàn bộ số liệu chính thức, gồm cả các bước chấm test.
