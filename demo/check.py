@@ -17,6 +17,13 @@ def main():
     stats = query("/health")
     assert stats["total"] == 451940 and stats["searchable"] == 169574
     assert stats["full_text"] == 451940 and stats["model"]
+    from pathlib import Path
+    from zipfile import ZipFile
+    deck = Path(__file__).resolve().parents[1] / "deliverables/slides/JobLens-HUST.pptx"
+    with ZipFile(deck) as package:
+        assert stats["weights_sha256"].encode() in package.read("ppt/notesSlides/notesSlide5.xml"), (
+            "The running checkpoint differs from slide 5. Rerun the walkthrough and update the slide.")
+    print("Slide 5 weights verified:", stats["weights_sha256"])
     if stats["model"] == "demo-phobert":
         tags = query("/v1/skills:extract", {"text": "Tôi biết kiểm thử phần mềm và thiết kế hệ thống."})["skills"]
         assert any(t["source"] == "PhoBERT" for t in tags)
@@ -33,6 +40,9 @@ def main():
     assert ranked["items"][0]["original_rank"] == 8
     assert ranked["items"][0]["score"] == 1.3
     assert "Laptop" in ranked["items"][0]["matched_benefits"][0]["evidence"]
+    displaced = query("/v1/recommend", {**profile, "preferred_benefits": ["thiet_bi"], "offset": 240, "k": 1})
+    assert displaced["items"][0]["job_uid"] == "10131"
+    assert displaced["items"][0]["original_rank"] == 1
     print("Tinix archive and slide 4 walkthrough verified.")
 
 

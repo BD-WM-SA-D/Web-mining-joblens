@@ -128,7 +128,7 @@ actions.inspect=()=>{
  const t=detected.find(x=>x.skill_id===k)
  return '<tr><th>'+esc(label(k))+'</th><td>'+esc(t?.source||'Selected')+'</td><td>'+(k.startsWith('text:')?'Exact phrase':'Skill ID')+'</td></tr>'
  }).join('')
- openDialog('How your skills were found',`<p>Local model · ${esc(stats.model)}. Review the tags and remove any mistakes.</p><table><thead><tr><th>Skill</th><th>Source</th><th>Search</th></tr></thead><tbody>${rows}</tbody></table><p>${outside.toLocaleString('en-US')} matches have no skills in the original dictionary index. A phrase match shows that a term occurs, not that it is required.</p><button class="cta" data-action="close">Done</button>`)
+ openDialog('How your skills were found',`<p>Local model · ${esc(stats.model)} · SHA-256 <code>${esc(stats.weights_sha256.slice(0,12))}</code>. Review the tags and remove any mistakes.</p><table><thead><tr><th>Skill</th><th>Source</th><th>Search</th></tr></thead><tbody>${rows}</tbody></table><p>${outside.toLocaleString('en-US')} matches have no skills in the original dictionary index. A phrase match shows that a term occurs, not that it is required.</p><button class="cta" data-action="close">Done</button>`)
 }
 actions.next=()=>rank(null,offset+50)
 actions.previous=()=>rank(null,offset-50)

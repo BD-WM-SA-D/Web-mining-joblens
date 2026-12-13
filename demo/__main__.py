@@ -1,5 +1,6 @@
 """Loopback-only Tinix demo. Fetch posting text only for displayed results."""
 import argparse
+import hashlib
 import json
 import os
 import sqlite3
@@ -36,6 +37,11 @@ def read_jobs(ids):
 
 def create_app():
     chosen = configure()
+    weights = chosen / "model.safetensors"
+    if not weights.is_file():
+        weights = chosen / "pytorch_model.bin"
+    with weights.open("rb") as stream:
+        fingerprint = hashlib.file_digest(stream, "sha256").hexdigest()
     os.environ["JOBLENS_MINING_INDEX"] = str(ROOT / "unused-demo-index.json")
     from service import app as mining
 
@@ -72,7 +78,8 @@ def create_app():
 
     @app.get("/health")
     def health():
-        return {"snapshot": "tinix", "total": total, "searchable": len(lengths), "full_text": len(years), "model": chosen.name}
+        return {"snapshot": "tinix", "total": total, "searchable": len(lengths), "full_text": len(years), "model": chosen.name,
+                "weights_sha256": fingerprint}
 
     @app.get("/demo-data")
     def data():
