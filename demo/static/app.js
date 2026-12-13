@@ -4,8 +4,8 @@ const icon=(name,fill=false)=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill=
 const prefs={dao_tao:['GraduationCap','Training'],can_bang_cuoc_song:['Clock3','Flexible work'],thiet_bi:['Laptop','Equipment'],phu_cap:['Wallet','Allowances'],thang_tien:['TrendingUp','Career growth']}
 const samples=[['Palette','I make social content with Canva and CapCut.'],['ChartNoAxesCombined','I analyze data using Python, SQL and Excel.'],['CodeXml','I build web apps with React, TypeScript and CSS.']]
 const actions={}, saved=new Set()
-try{for(const id of JSON.parse(localStorage.getItem('jl.saved')||'[]'))saved.add(id)}catch{}
-let jobs=[], labels={}, skills=new Set(), manual=new Set(), wishes=new Set(), query='', ranked=[], base=[], page='home', fromSaved='home', timer, revision=0
+try{for(const id of JSON.parse(localStorage.getItem('jl.tinix.saved')||'[]'))saved.add(id)}catch{}
+let stats={},matches=0,jobs=[], labels={}, skills=new Set(), manual=new Set(), wishes=new Set(), query='', ranked=[],  page='home', fromSaved='home', timer, revision=0
 const job=id=>jobs.find(j=>j.id===id)
 const label=id=>labels[id]||id
 function tell(text){clearTimeout(timer);$('#notice').textContent=text;timer=setTimeout(()=>$('#notice').textContent='',3600)}
@@ -31,7 +31,7 @@ function openDialog(title,body){
 actions.close=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}}
 function help(){
- openDialog('How JobLens works',`<p>Explore ${jobs.length} fictional openings in Vietnam. No sign-in or external AI service is needed.</p>
+ openDialog('How JobLens works',`<p>Explore ${stats.searchable.toLocaleString("en-US")} postings with recognized skills from ${stats.total.toLocaleString("en-US")} cleaned Tinix records (2022–2026). These are historical listings, so availability may have changed. No sign-in or external AI service is needed.</p>
  <h3>1. Describe your skills</h3><p>Paste English or Vietnamese text, or choose from the skills in these jobs. JobLens looks for names and aliases in a local dictionary.</p>
  <h3>2. Compare the matches</h3><p>Only jobs with at least one shared skill appear. More shared skills rank higher. If two jobs tie, coverage helps separate them.</p>
  <h3>3. Choose a preference</h3><p>Each job can earn up to 0.30 extra points for benefits you want. Open a role to check the original evidence. Scores are ranking values, not hiring probabilities.</p>
@@ -43,8 +43,8 @@ function tagHTML(){
 }
 function home(clear=false){
  revision++
- if(clear){query='';manual.clear();skills.clear();wishes.clear();ranked=[];base=[]}
- screen('home',`<div class="hero"><img src="telescope.png" alt=""><h1>What’s your <em>next move?</em></h1><p>Share your skills to find jobs that fit your goals.</p></div>
+ if(clear){query='';manual.clear();skills.clear();wishes.clear();ranked=[]}
+ screen('home',`<div class="hero"><img src="telescope.png" alt=""><h1>What’s your <em>next move?</em></h1><p>Search ${stats.searchable.toLocaleString("en-US")} Tinix postings by skill and benefit.</p></div>
  <form class="composer"><textarea aria-label="Your skills and experience" maxlength="20000" rows="3" placeholder="Describe your experience or paste your skills here…"></textarea>
  <div class="hstack" id="tags">${tagHTML()}</div>
  <div class="tools"><div class="hstack"><button type="button" class="soft" data-action="skills">${icon('Plus')}Add skills</button><button type="button" class="soft ${wishes.size?'active':''}" data-action="preferences">${icon('SlidersHorizontal')}Preferences${wishes.size?' · '+wishes.size:''}</button></div>
@@ -65,7 +65,7 @@ actions.remove=k=>{
 }
 actions.skills=()=>{
  const temp=new Set(skills)
- openDialog('Add skills',`<p>Choose skills from the sample jobs.</p><input autofocus aria-label="Search skills" placeholder="Search skills…" type="search"><div class="grid"></div><div class="row bottom"><button class="text" id="clear">Clear</button><button class="cta" id="apply">Done</button></div>`)
+ openDialog('Add skills',`<p>Choose skills from the Tinix archive.</p><input autofocus aria-label="Search skills" placeholder="Search skills…" type="search"><div class="grid"></div><div class="row bottom"><button class="text" id="clear">Clear</button><button class="cta" id="apply">Done</button></div>`)
  const paint=()=>{
  let list=Object.keys(labels).filter(k=>label(k).toLowerCase().includes($('input').value.trim().toLowerCase())).sort((a,b)=>label(a).localeCompare(label(b)))
  $('.grid').innerHTML=list.map(k=>`<button class="chip" data-key="${esc(k)}" aria-pressed="${temp.has(k)}">${temp.has(k)?icon('Check'):''}${esc(label(k))}</button>`).join('')||'<p>No matching skills in this demo.</p>'
@@ -98,7 +98,7 @@ async function start(){
  const data=await request('/v1/skills:extract',{text:query.trim()})
  if(id!==revision)return
  for(const item of data.skills){found.add(item.skill_id);labels[item.skill_id]??=item.label}
- // Match short canonical terms such as sql and the demo-only SEO label.
+ // Match short canonical terms such as sql.
  for(const [key,v] of Object.entries(labels)){
   if(/^[a-z]{2,4}$/i.test(v)&&new RegExp('\\b'+v+'\\b','i').test(query))found.add(key)
  }
@@ -111,11 +111,11 @@ async function start(){
 }
 async function rank(focus){
  const id=++revision, payload={skill_ids:[...skills],k:50}
- const get=async w=>(await request('/v1/recommend',{...payload,preferred_benefits:w})).items
  try{
- let [plain,actual]=await Promise.all([get([]),wishes.size?get([...wishes]):null])
+ const data=await request('/v1/recommend',{...payload,preferred_benefits:[...wishes]})
  if(id!==revision)return
- base=plain;ranked=actual||plain
+ ranked=data.items;matches=data.matches
+ jobs=[...jobs.filter(j=>saved.has(j.id)&&!data.jobs.some(r=>r.id===j.id)),...data.jobs]
  results()
  if(focus)document.querySelector('[data-id="'+focus+'"]')?.focus({preventScroll:true})
  }catch(e){tell(e.message);home()}
@@ -126,17 +126,17 @@ function results(){
  <h2>Jobs for your skills</h2><p class="sub">Adjust your skills and preferences to see what moves up.</p>
  <div class="hstack">${tagHTML()}<button class="soft" data-action="skills">${icon('Plus')}Skills</button></div>
  <div class="section"><div class="label">Prioritize benefits</div><div class="hstack">${Object.entries(prefs).map(([k,[ic,name]])=>`<button class="chip" data-action="toggle" data-id="${k}" aria-pressed="${wishes.has(k)}">${icon(wishes.has(k)?'Check':ic)}${name}</button>`).join('')}</div></div>
- <div class="line"><strong aria-live="polite">${ranked.length} matching ${ranked.length===1?'job':'jobs'}</strong><button class="text" data-action="why">${wishes.size?'Compare rankings':'Ranked by skills'} ${icon('Info')}</button></div>
- ${ranked.map((m,i)=>card(job(m.job_uid),m,i)).join('')||'<div class="empty"><h3>No matches for those skills</h3><p>This demo only includes 18 roles. Try another skill from the sample jobs.</p><button class="cta" data-action="skills">Browse skills</button></div>'}`)
+ <div class="line"><strong aria-live="polite">Top ${ranked.length} of ${matches.toLocaleString("en-US")} matches</strong><button class="text" data-action="why">${wishes.size?'Compare rankings':'Ranked by skills'} ${icon('Info')}</button></div>
+ ${ranked.map((m,i)=>card(job(m.job_uid),m,i)).join('')||'<div class="empty"><h3>No matches for those skills</h3><p>Try another skill from the Tinix archive.</p><button class="cta" data-action="skills">Browse skills</button></div>'}`)
 }
 actions.edit=()=>{skills=new Set(manual);home();$('textarea').focus()}
 actions.why=()=>{
  if(!wishes.size){help();return}
  const table=ranked.map((m,i)=>{
- const j=job(m.job_uid), before=base.findIndex(item=>item.job_uid===j.id)
- return `<tr><th scope="row">${esc(j.title)}</th><td>#${before+1}<small>${(base[before].score/base[0].score).toFixed(2)} pts</small></td><td class="${before>i?'higher':''}">#${i+1}<small>${score(m)} pts</small></td></tr>`
+ const j=job(m.job_uid), before=m.original_rank-1
+ return `<tr><th scope="row">${esc(j.title)}</th><td>#${before+1}<small>${m.original_score.toFixed(2)} pts</small></td><td class="${before>i?'higher':''}">#${i+1}<small>${score(m)} pts</small></td></tr>`
  }).join('')
- openDialog('Compare rankings',`<p>Same profile, same jobs. The second ranking adds a bonus for ${[...wishes].map(k=>prefs[k][1].toLowerCase()).join(', ')}.</p><table><thead><tr><th>Job</th><th>Skills only</th><th>With bonus</th></tr></thead><tbody>${table}</tbody></table><p>Both columns use the same normalized skill scores. The bonus is 0.30 × the share of your preferences met.</p><button class="cta" data-action="close">Back to matches</button>`)
+ openDialog('Compare rankings',`<p>Ranks across all matching jobs. The second ranking adds a bonus for ${[...wishes].map(k=>prefs[k][1].toLowerCase()).join(', ')}.</p><table><thead><tr><th>Job</th><th>Skills only</th><th>With bonus</th></tr></thead><tbody>${table}</tbody></table><p>Both columns use the same normalized skill scores. The bonus is 0.30 × the share of your preferences met.</p><button class="cta" data-action="close">Back to matches</button>`)
 }
 function evidence(m){
  return (m?.matched_benefits||[]).map(b=>`<p class="evidence">${esc(b.evidence)}</p>`).join('')
@@ -147,11 +147,11 @@ function tags(j,m){
 function bookmark(j){
  return `<button class="icon save ${saved.has(j.id)?'bookmarked':''}" data-action="save" data-id="${j.id}" aria-label="${saved.has(j.id)?'Unsave':'Save'} ${esc(j.title)}" aria-pressed="${saved.has(j.id)}">${icon('Bookmark',saved.has(j.id))}</button>`
 }
-function meta(j){return `<div class="meta">${esc(j.company)} · ${esc(j.city)} · ${j.salary}M VND / month</div>`}
-function score(m){return (wishes.size?m.score:m.score/base[0].score).toFixed(2)}
+function meta(j){return `<div class="meta">${esc(j.company)} · ${esc(j.city)} · ${esc(j.salary||"—")} · ${j.year}</div>`}
+function score(m){return m.score.toFixed(2)}
 function card(j,m,i){
- const c=['#ffe2cd','#e2e6ff','#d8f0e5','#f3e1f3','#f7edbe'][jobs.indexOf(j)%5], n=base.findIndex(a=>a.job_uid===j.id)
- return `<article class="job"><span class="mono" style="background:${c}">${j.company[0]}</span><div class="body">
+ const c=['#ffe2cd','#e2e6ff','#d8f0e5','#f3e1f3','#f7edbe'][jobs.indexOf(j)%5], n=m?m.original_rank-1:-1
+ return `<article class="job"><span class="mono" style="background:${c}">${esc(j.company[0])}</span><div class="body">
  <div class="row"><h3><button data-action="details" data-id="${j.id}">${esc(j.title)}</button>${m&&n>i?'<span class="pill up">↑ '+(n-i)+' with preferences</span>':''}</h3>${bookmark(j)}</div>
  ${meta(j)}<div class="hstack">${tags(j,m)}</div>${evidence(m)}
  <button class="text" data-action="details" data-id="${j.id}">${m?'Why this match? · '+score(m)+' pts':'View details'} ${icon('ChevronRight')}</button>
@@ -159,21 +159,21 @@ function card(j,m,i){
 }
 actions.details=k=>{
  const j=job(k),m=ranked.find(a=>a.job_uid===k)
- const before=base.find(a=>a.job_uid===k)
- openDialog(j.title,`${meta(j)}<p>${esc(j.duties)}</p><h3>${m?'Your skill match':'Skills listed'}</h3><div class="hstack">${tags(j,m)}</div>
+
+ openDialog(j.title,`${meta(j)}<details><summary>Original posting · Tinix #${j.id}</summary><p>${esc(j.duties)}</p><p>${esc(j.requirements)}</p></details><h3>${m?'Your skill match':'Skills listed'}</h3><div class="hstack">${tags(j,m)}</div>
  ${m&&m.missing_skill_ids.length?'<p>Gaps are skills the job mentions that are missing from your profile.</p>':''}
- <h3>From the listing</h3>${Object.entries(j.benefits).map(([k,v])=>`<p class="evidence"><b>${prefs[k][1]}</b><br>“${esc(v)}”</p>`).join('')}
+ ${Object.keys(j.benefits).length?'<h3>From the listing</h3>':''}${Object.entries(j.benefits).map(([k,v])=>`<p class="evidence"><b>${prefs[k][1]}</b><br>“${esc(v)}”</p>`).join('')}
  ${m?`<h3>Why this match?</h3><p>${m.matched_skill_ids.length} of ${j.skills.length} skills matched${wishes.size?' · '+m.matched_benefits.length+' of '+wishes.size+' preferences met':''}</p>
  <details open><summary>Score breakdown</summary>
- <div class="row"><span>Normalized skill score</span><b>${(before.score/base[0].score).toFixed(2)}</b></div>
+ <div class="row"><span>Normalized skill score</span><b>${m.original_score.toFixed(2)}</b></div>
  <div class="row"><span>Benefit bonus</span><b>+ ${wishes.size?(0.3*m.matched_benefits.length/wishes.size).toFixed(2):'0.00'}</b></div>
  <div class="row"><span>Ranking score</span><b>${score(m)} pts</b></div>
  Skills count first, with a small bonus for coverage. We divide by the best skill score, then add up to 0.30 for benefits. This score is not a probability.</details>`:''}
- <div class="row bottom"><span class="label">Fictional opening</span><button class="cta" data-action="save" data-id="${k}">${icon('Bookmark',saved.has(k))}${saved.has(k)?'Remove from saved':'Save job'}</button></div>`)
+ <div class="row bottom"><span class="label">Tinix #${j.id} · ${j.year}</span><button class="cta" data-action="save" data-id="${k}">${icon('Bookmark',saved.has(k))}${saved.has(k)?'Remove from saved':'Save job'}</button></div>`)
 }
 actions.save=k=>{
  const on=!saved.has(k);on?saved.add(k):saved.delete(k)
- try{localStorage.setItem('jl.saved',JSON.stringify([...saved]))}catch{tell('Saved only for this session.')}
+ try{localStorage.setItem('jl.tinix.saved',JSON.stringify([...saved]))}catch{tell('Saved only for this session.')}
  if(modal.open)modal.close()
  if(page==='saved')showSaved()
  else{nav();const btn=app.querySelector('.save[data-id="'+k+'"]');if(btn){btn.outerHTML=bookmark(job(k));app.querySelector('.save[data-id="'+k+'"]').focus({preventScroll:true})}}
@@ -193,9 +193,9 @@ $('#help').onclick=$('#about').onclick=help
 $('#saved').onclick=()=>page==='saved'?actions.back():showSaved()
 async function init(){
  try{
- const data=await request('/demo-data');jobs=data.jobs;labels=data.labels
+ const data=await request('/demo-data');stats=data;labels=data.labels;jobs=saved.size?await request("/saved",[...saved]):[]
  for(const k of saved)if(!job(k))saved.delete(k)
  home()
- }catch{screen('home','<div class="empty"><p>Could not load the sample jobs.</p><button class="cta" onclick="location.reload()">Retry</button></div>')}
+ }catch{screen('home','<div class="empty"><p>Could not load the Tinix archive.</p><button class="cta" onclick="location.reload()">Retry</button></div>')}
 }
 init()

@@ -5,7 +5,7 @@ if not exist ".venv-demo\Scripts\python.exe" (
     python -m venv .venv-demo
     if errorlevel 1 goto failed
 )
-".venv-demo\Scripts\python.exe" -c "import fastapi, uvicorn" >nul 2>&1
+".venv-demo\Scripts\python.exe" -c "import fastapi, uvicorn, pandas, pyarrow" >nul 2>&1
 if errorlevel 1 (
     ".venv-demo\Scripts\python.exe" -m pip install -r demo\requirements.txt
     if errorlevel 1 goto failed

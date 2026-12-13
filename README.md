@@ -14,13 +14,15 @@ Trên Windows với Python 3.12 trở lên, nhấp đúp vào `demo/start.cmd` h
 .\demo\start.cmd
 ```
 
-Lần đầu, chương trình tạo môi trường `.venv-demo` và tải thư viện qua mạng. Khi máy chủ khởi động, mở [localhost:8765](http://localhost:8765/) hoặc bấm **Open live demo** trên slide 4. Nhấn **Ctrl+C** để dừng.
+Lần đầu, chương trình tải [Tinix](https://huggingface.co/datasets/tinixai/vietnamese-job-descriptions) (293 MB), kiểm tra SHA-256, làm sạch và dựng chỉ mục. Dành khoảng 3 GB dung lượng trống và chạy trước buổi bảo vệ. Lần sau có thể chạy offline. Khi máy chủ khởi động, mở [localhost:8765](http://localhost:8765/) hoặc bấm **Open live demo** trên slide 4. Nhấn **Ctrl+C** để dừng.
 
-1. Chọn mẫu có Canva và CapCut. Marketing Assistant đứng đầu.
-2. Bật **Training** rồi mở **Compare rankings**. Content Creator vượt lên vì công ty trả phí khóa học SEO.
-3. Bấm **Why this match?** để xem bằng chứng và cách tính điểm. Tắt Training để kiểm tra lại thứ tự ban đầu.
+1. Chọn mẫu Canva và CapCut. Có 5.389 tin nhắc đến ít nhất một trong hai công cụ.
+2. Bật **Equipment** và mở **Compare rankings**. Tin #10433 của PPP Laser Clinic tăng từ hạng 8 lên hạng 1 vì mục quyền lợi nhắc đến laptop.
+3. Mở **Why this match?** để xem điểm, năm, ID và văn bản nguồn. Tắt Equipment để kiểm tra lại thứ tự ban đầu.
 
-Demo dùng 18 tin giả lập đã gắn nhãn thủ công và bộ xếp hạng của dự án. Không cần tải bộ Tinix hay mô hình PhoBERT. Nếu cổng 8765 đang bận, sau khi cài thư viện hãy chạy `.\.venv-demo\Scripts\python.exe -m demo --port 8766` và mở [localhost:8766](http://localhost:8766/).
+Trong 606.878 tin gốc có 451.940 tin qua bước làm sạch. Từ điển nhận diện được kỹ năng trong 169.574 tin (37,5%). Chỉ các tin này có thể khớp với hồ sơ. [Kiểm tra số liệu](http://localhost:8765/health) · [Sơ đồ kỹ thuật](demo/README.md#architecture). Đây là dữ liệu lịch sử từ 2022 đến 2026, chưa xác minh tin còn tuyển. Chỉ dùng cho mục đích phi thương mại theo CC BY-NC 4.0.
+
+Nếu cổng 8765 đang bận, sau khi cài thư viện hãy chạy `.\.venv-demo\Scripts\python.exe -m demo --port 8766` và mở [localhost:8766](http://localhost:8766/).
 
 ## Các bài toán
 

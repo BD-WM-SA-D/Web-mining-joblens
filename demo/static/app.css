@@ -141,3 +141,5 @@ thead th,td small{color:var(--dim);font-weight:450;font-size:12px}
 td small{display:block}
 .higher,.higher small{color:var(--rust);font-weight:650}
 @media(max-width:420px){th{max-width:122px}td{min-width:68px}}
+.job .body, .job h3, dialog, .meta, .evidence { min-width: 0; overflow-wrap: anywhere; }
+.job .evidence { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
