@@ -1,12 +1,12 @@
 # JobLens · Slides 3–5
 
-## 3. Why do two arrows point down?
+## 3. Why do two arrows converge on FastAPI?
 
 Read the top row first. Before anyone searches, we remove duplicate and very short postings and mask contact details. The archive has two jobs. It must tell us which postings contain a skill, and it must tell us what an employer actually wrote about benefits.
 
-Now follow Linh along the bottom row. PhoBERT tags her text and a dictionary resolves familiar terms to skill IDs. FastAPI looks up Canva and CapCut in the inverted index. This is the first downward arrow. For skills outside the dictionary, we can search the original phrase in the SQLite FTS5 index.
+Now follow Linh along the bottom row. PhoBERT tags her text and a dictionary resolves familiar terms to skill IDs. FastAPI looks up Canva and CapCut in the inverted index. The upper arrow supplies the job index. The lower arrow supplies the two skill IDs to look up. They meet when FastAPI reads the index. For skills outside the dictionary, we can search the original phrase in the SQLite FTS5 index.
 
-The second downward arrow supplies benefit evidence for the retrieved job IDs. The preference affects the order of the candidates. A laptop cannot bring an unrelated job into the pool. Neither arrow represents training during a request.
+Follow the arrow to the right. The ranker uses benefit evidence attached to the retrieved job IDs. The preference affects the order of the candidates. A laptop cannot bring an unrelated job into the pool. Neither arrow represents training during a request.
 
 ## 4. Why does a job move from first to 241st?
 
