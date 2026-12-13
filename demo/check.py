@@ -16,6 +16,14 @@ def query(path, payload=None):
 def main():
     stats = query("/health")
     assert stats["total"] == 451940 and stats["searchable"] == 169574
+    assert stats["full_text"] == 451940 and stats["model"]
+    if stats["model"] == "demo-phobert":
+        tags = query("/v1/skills:extract", {"text": "Tôi biết kiểm thử phần mềm và thiết kế hệ thống."})["skills"]
+        assert any(t["source"] == "PhoBERT" for t in tags)
+        ids = [t["skill_id"] for t in tags]
+        hybrid = query("/v1/recommend", {"skill_ids": ids, "k": 1})
+        assert hybrid["matches"] == 2749 and hybrid["outside_dictionary"] == 476
+        assert query("/v1/recommend", {"skill_ids": ids, "mode": "dictionary", "k": 1})["matches"] == 526
     skills = query("/v1/skills:extract", {"text": "Canva and CapCut"})["skills"]
     profile = {"skill_ids": [s["skill_id"] for s in skills], "k": 50}
     plain = query("/v1/recommend", profile)

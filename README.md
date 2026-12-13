@@ -8,21 +8,27 @@ Dự án khai phá tin tuyển dụng tiếng Việt để trả lời: mỗi ng
 
 [Slide HUST (PowerPoint)](deliverables/slides/JobLens-HUST.pptx) · [Xem PDF](deliverables/slides/JobLens-HUST.pdf) · [Kịch bản demo](demo/README.md)
 
-Trên Windows với Python 3.12 trở lên, nhấp đúp vào `demo/start.cmd` hoặc chạy lệnh sau từ thư mục gốc của repo trong PowerShell.
+Trên Windows với Python 3.13 và Python Launcher (`py`), nhấp đúp vào `demo/start.cmd` hoặc chạy lệnh sau từ thư mục gốc của repo trong PowerShell.
 
 ```powershell
 .\demo\start.cmd
 ```
 
-Lần đầu, chương trình tải [Tinix](https://huggingface.co/datasets/tinixai/vietnamese-job-descriptions) (293 MB), kiểm tra SHA-256, làm sạch và dựng chỉ mục. Dành khoảng 3 GB dung lượng trống và chạy trước buổi bảo vệ. Lần sau có thể chạy offline. Khi máy chủ khởi động, mở [localhost:8765](http://localhost:8765/) hoặc bấm **Open live demo** trên slide 4. Nhấn **Ctrl+C** để dừng.
+Lần đầu, chương trình tải [Tinix](https://huggingface.co/datasets/tinixai/vietnamese-job-descriptions) (293 MB), kiểm tra SHA-256, làm sạch và dựng chỉ mục. Chương trình tải thêm encoder PhoBERT (~542 MB) và ghép lớp BIO đi kèm. Dành khoảng 7 GB dung lượng trống và chạy trước buổi bảo vệ. Lần sau có thể chạy offline. Khi máy chủ khởi động, mở [localhost:8765](http://localhost:8765/) hoặc bấm **Open live demo** trên slide 4. Nhấn **Ctrl+C** để dừng.
 
 1. Chọn mẫu Canva và CapCut. Có 5.389 tin nhắc đến ít nhất một trong hai công cụ.
 2. Bật **Equipment** và mở **Compare rankings**. Tin #10433 của PPP Laser Clinic tăng từ hạng 8 lên hạng 1 vì mục quyền lợi nhắc đến laptop.
 3. Mở **Why this match?** để xem điểm, năm, ID và văn bản nguồn. Tắt Equipment để kiểm tra lại thứ tự ban đầu.
 
-Trong 606.878 tin gốc có 451.940 tin qua bước làm sạch. Từ điển nhận diện được kỹ năng trong 169.574 tin (37,5%). Chỉ các tin này có thể khớp với hồ sơ. [Kiểm tra số liệu](http://localhost:8765/health) · [Sơ đồ kỹ thuật](demo/README.md#architecture). Đây là dữ liệu lịch sử từ 2022 đến 2026, chưa xác minh tin còn tuyển. Chỉ dùng cho mục đích phi thương mại theo CC BY-NC 4.0.
+Trong 606.878 tin gốc có 451.940 tin qua bước làm sạch. Từ điển nhận diện được kỹ năng trong 169.574 tin (37,5%). Chỉ mục toàn văn FTS5 bao phủ cả 451.940 tin. PhoBERT nhận diện cụm kỹ năng trong hồ sơ và khi đọc từng tin theo yêu cầu. Tỷ lệ 37,5% chỉ đo độ phủ từ điển.
 
-Nếu cổng 8765 đang bận, sau khi cài thư viện hãy chạy `.\.venv-demo\Scripts\python.exe -m demo --port 8766` và mở [localhost:8766](http://localhost:8766/).
+**Thử PhoBERT** bằng mẫu “Tôi biết kiểm thử phần mềm và thiết kế hệ thống.” Chọn **Inspect skill sources**, chuyển giữa **Skill IDs only** và **PhoBERT + dictionary**. Bản demo tìm được 526 và 2.749 tin tương ứng. Số lượng kết quả không đo độ chính xác.
+
+**Phiên bản mô hình** mặc định là encoder [PhoBERT SimCSE](https://huggingface.co/VoVanPhuc/sup-SimCSE-VietNamese-phobert-base) cố định và lớp BIO huấn luyện riêng cho demo trên 1.475 ví dụ nhãn yếu. Điểm TopCV trên slide 8 thuộc thí nghiệm khác. Để dùng checkpoint WM2 của nhóm, đặt thư mục model và tokenizer ở `data/models/skill-extractor/` hoặc cấu hình `JOBLENS_MINING_SKILL_MODEL` trước khi khởi động. Xem [hướng dẫn](demo/README.md).
+
+ [Kiểm tra số liệu](http://localhost:8765/health) · [Sơ đồ kỹ thuật](demo/README.md#architecture). Đây là dữ liệu lịch sử từ 2022 đến 2026, chưa xác minh tin còn tuyển. Chỉ dùng cho mục đích phi thương mại theo CC BY-NC 4.0.
+
+Nếu cổng 8765 đang bận, sau khi cài thư viện hãy chạy `.\.venv-pho\Scripts\python.exe -m demo --port 8766` và mở [localhost:8766](http://localhost:8766/).
 
 ## Các bài toán
 

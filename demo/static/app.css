@@ -143,3 +143,8 @@ td small{display:block}
 @media(max-width:420px){th{max-width:122px}td{min-width:68px}}
 .job .body, .job h3, dialog, .meta, .evidence { min-width: 0; overflow-wrap: anywhere; }
 .job .evidence { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.filters{margin-top:18px}
+.filters select{font:inherit;font-size:14px;background:white;color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:9px 10px;max-width:100%;cursor:pointer}
+.send[aria-busy=true] svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+dialog .pill{white-space:normal;max-width:100%}
