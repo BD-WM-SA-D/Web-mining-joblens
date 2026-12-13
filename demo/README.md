@@ -10,15 +10,13 @@ py -3.13 -m venv .venv-pho
 
 Open [localhost:8765](http://localhost:8765). Stop with Ctrl+C. Use `--port 8766` if needed. Slide 4 links to port 8765.
 
-The first launch downloads a pinned [Tinix snapshot](https://huggingface.co/datasets/tinixai/vietnamese-job-descriptions/tree/679c3a17347ff6ce769d9bf510c122a087493cf6) (293 MB), checks SHA-256, and builds a local index. Allow several minutes and 7 GB of free space. Wait for the server startup message. Subsequent launches work offline. If the download fails, place the same snapshot at `data/tinix/data.parquet`. To rebuild after dictionary or rule changes, stop the server and run `.\.venv-pho\Scripts\python.exe -m demo.jobs`. Data stays under the Git-ignored `data/tinix/` directory.
+Run `git lfs pull` to download the checkpoint before starting. The first launch downloads a pinned [Tinix snapshot](https://huggingface.co/datasets/tinixai/vietnamese-job-descriptions/tree/679c3a17347ff6ce769d9bf510c122a087493cf6) (293 MB), checks SHA-256, and builds a local index. Allow several minutes and 7 GB of free space. Wait for the server startup message. Subsequent launches work offline. If the download fails, place the same snapshot at `data/tinix/data.parquet`. To rebuild after dictionary or rule changes, stop the server and run `.\.venv-pho\Scripts\python.exe -m demo.jobs`. Data stays under the Git-ignored `data/tinix/` directory.
 
 ## Model selection
 
-1. An explicit `JOBLENS_MINING_SKILL_MODEL` path takes priority. Supply a local WM2 token-classification directory with config, tokenizer, and trained weights in O / B-SKILL / I-SKILL order. For example, set `$env:JOBLENS_MINING_SKILL_MODEL = 'D:\models\wm2'` and run `.\demo\start.cmd`.
-2. Otherwise the launcher uses `data/models/skill-extractor/` if present.
-3. By default it combines a frozen [PhoBERT SimCSE encoder](https://huggingface.co/VoVanPhuc/sup-SimCSE-VietNamese-phobert-base/tree/608779b86741a8acd8c8d38132974ff04086b138) (542 MB, SHA-256 verified) with the bundled `skill-head.safetensors`. The resulting local model is cached at `data/models/demo-phobert`. The first model load may warn about a newly initialized classifier before the saved head is loaded. The service never silently switches to a dictionary if model loading fails.
+The default checkpoint is [the team's WM2 skill extractor](../demo-models/README.md), a PhoBERT BIO tagger. Run `git lfs pull` after cloning. The service stops with an error if weights are missing. You can set `JOBLENS_MINING_SKILL_MODEL` to another compatible local directory for experiments. The deck check detects a change of weights.
 
-The demo head was trained with seed 7 on 960 excerpts sampled from 2022–2024 Tinix postings with dictionary hits and 515 template examples. Labels come from aliases and WM2 rules. Reproduce via `python -m demo.train` in the activated environment. This is a separate model with no held-out quality estimate. Do not attribute the offline TopCV results to it.
+Slide 8 reports the mean over three TopCV training seeds. The demo loads one checkpoint and supplements the tagger with dictionary matches and full-text retrieval. No training is required.
 
 ## Architecture
 
@@ -53,7 +51,7 @@ The archive contains 451,940 records after cleaning 606,878 raw rows. The builde
 
 ## Live walkthrough
 
-Select the Vietnamese software testing example. Open **Inspect skill sources** and compare **Skill IDs only** (526) with **PhoBERT + dictionary** (2,749). The latter includes 476 jobs with no dictionary hits. These counts are specific to one example with the packaged head. They measure retrieval volume, not accuracy. Use the year filter, then open a posting and click **Run PhoBERT on this posting**. This separate analysis does not change its score.
+Select the Vietnamese software testing example. Open **Inspect skill sources** and compare **Skill IDs only** (526) with **PhoBERT + dictionary** (2,749). The latter includes 476 jobs with no dictionary hits. These counts are specific to one example with the WM2 checkpoint. They measure retrieval volume, not accuracy. Use the year filter, then open a posting and click **Run PhoBERT on this posting**. This separate analysis does not change its score.
 
 With the server running on port 8765, run `.\.venv-pho\Scripts\python.exe -m demo.check` to verify the archive counts and slide 4 against the local endpoints.
 

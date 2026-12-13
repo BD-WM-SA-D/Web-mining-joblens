@@ -6,18 +6,17 @@ from threading import Lock
 
 from demo.jobs import DB
 
-MODELS = DB.parent.parent / "models"
+CHECKPOINT = DB.parents[2] / "demo-models" / "skill-extractor"
 INFERENCE = Lock()
 
 
 def configure():
     explicit = os.getenv("JOBLENS_MINING_SKILL_MODEL")
-    chosen = Path(explicit) if explicit else MODELS / "skill-extractor"
-    if not explicit and not chosen.exists():
-        chosen = MODELS / "demo-phobert"
-        if not (chosen / "demo.json").exists():
-            from demo.train import train
-            train(packaged=True)
+    chosen = Path(explicit) if explicit else CHECKPOINT
+    if not explicit:
+        weights = chosen / "model.safetensors"
+        if not weights.is_file() or weights.stat().st_size < 1024:
+            raise FileNotFoundError("Missing WM2 weights. Run git lfs pull from the repository root.")
     if not (chosen / "config.json").exists():
         raise FileNotFoundError(f"Missing PhoBERT checkpoint: {chosen}")
     os.environ["JOBLENS_MINING_SKILL_MODEL"] = str(chosen.resolve())

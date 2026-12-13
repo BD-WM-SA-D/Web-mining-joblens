@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s), app=$('#app'), modal=$('dialog')
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';')
 const icon=(name,fill=false)=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`
 const prefs={dao_tao:['GraduationCap','Training'],can_bang_cuoc_song:['Clock3','Flexible work'],thiet_bi:['Laptop','Equipment'],phu_cap:['Wallet','Allowances'],thang_tien:['TrendingUp','Career growth']}
-const samples=[['Palette','I make social content with Canva and CapCut.'],['ChartNoAxesCombined','I analyze data using Python, SQL and Excel.'],['CodeXml','Tôi biết kiểm thử phần mềm và thiết kế hệ thống.']]
+const samples=[['Palette','Canva and CapCut'],['ChartNoAxesCombined','I analyze data using Python, SQL and Excel.'],['CodeXml','Tôi biết kiểm thử phần mềm và thiết kế hệ thống.']]
 const actions={}, saved=new Set()
 try{for(const id of JSON.parse(localStorage.getItem('jl.tinix.saved')||'[]'))saved.add(id)}catch{}
 let detected=[],year='',mode='hybrid',outside=0,offset=0

@@ -24,9 +24,9 @@ def main():
         assert stats["weights_sha256"].encode() in package.read("ppt/notesSlides/notesSlide5.xml"), (
             "The running checkpoint differs from slide 5. Rerun the walkthrough and update the slide.")
     print("Slide 5 weights verified:", stats["weights_sha256"])
-    if stats["model"] == "demo-phobert":
+    if stats["model"] == "skill-extractor":
         tags = query("/v1/skills:extract", {"text": "Tôi biết kiểm thử phần mềm và thiết kế hệ thống."})["skills"]
-        assert any(t["source"] == "PhoBERT" for t in tags)
+        assert any(t["source"] == "PhoBERT" and t["label"].casefold() == "thiết kế hệ thống" for t in tags)
         ids = [t["skill_id"] for t in tags]
         hybrid = query("/v1/recommend", {"skill_ids": ids, "k": 1})
         assert hybrid["matches"] == 2749 and hybrid["outside_dictionary"] == 476
