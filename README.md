@@ -4,6 +4,24 @@
 
 Dự án khai phá tin tuyển dụng tiếng Việt để trả lời: mỗi ngành cần kỹ năng gì và nhu cầu đổi ra sao theo năm, các ngành hứa hẹn đãi ngộ gì, và tin nào hợp với bộ kỹ năng của một người. Dữ liệu chính là bộ Tinix Vietnamese Job Descriptions: khoảng 450 nghìn tin của mọi ngành, năm 2022 đến 2026, sau khi làm sạch.
 
+## Chạy thử JobLens
+
+[Slide HUST (PowerPoint)](deliverables/slides/JobLens-HUST.pptx) · [Xem PDF](deliverables/slides/JobLens-HUST.pdf) · [Kịch bản demo](demo/README.md)
+
+Trên Windows với Python 3.12 trở lên, nhấp đúp vào `demo/start.cmd` hoặc chạy lệnh sau từ thư mục gốc của repo trong PowerShell.
+
+```powershell
+.\demo\start.cmd
+```
+
+Lần đầu, chương trình tạo môi trường `.venv-demo` và tải thư viện qua mạng. Khi máy chủ khởi động, mở [localhost:8765](http://localhost:8765/) hoặc bấm **Open live demo** trên slide 4. Nhấn **Ctrl+C** để dừng.
+
+1. Chọn mẫu có Canva và CapCut. Marketing Assistant đứng đầu.
+2. Bật **Training** rồi mở **Compare rankings**. Content Creator vượt lên vì công ty trả phí khóa học SEO.
+3. Bấm **Why this match?** để xem bằng chứng và cách tính điểm. Tắt Training để kiểm tra lại thứ tự ban đầu.
+
+Demo dùng 18 tin giả lập đã gắn nhãn thủ công và bộ xếp hạng của dự án. Không cần tải bộ Tinix hay mô hình PhoBERT. Nếu cổng 8765 đang bận, sau khi cài thư viện hãy chạy `.\.venv-demo\Scripts\python.exe -m demo --port 8766` và mở [localhost:8766](http://localhost:8766/).
+
 ## Các bài toán
 
 | Bài | Nội dung | Kỹ thuật chính |

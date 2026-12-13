@@ -2,8 +2,9 @@
 
 ## Tài liệu trình bày
 
-- [PowerPoint tiếng Anh, 15 slide](slides/JobLens-Defense-15.pptx) có ghi chú thuyết trình.
-- [PDF của slide](slides/JobLens-Defense-15.pdf) để xem nhanh.
+- [Slide HUST bằng tiếng Anh](slides/JobLens-HUST.pptx) · [PDF](slides/JobLens-HUST.pdf) · [Chạy demo trên slide 4](../demo/README.md)
+- Bản trước · [PowerPoint tiếng Anh, 15 slide](slides/JobLens-Defense-15.pptx) có ghi chú thuyết trình.
+- [PDF bản trước](slides/JobLens-Defense-15.pdf) để xem nhanh.
 - [Báo cáo tiếng Việt, 9 trang](report/main.pdf) và [mã LaTeX](report/main.tex). Thư mục [architecture](report/architecture/) chứa hình minh họa, mã Graphviz và công cụ dựng lại hình.
 
 ## Chuẩn bị phản biện
