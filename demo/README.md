@@ -68,6 +68,8 @@ Source: Tinix AI, Vietnamese Job Descriptions, Le et al., CareerPathKG, EACL 202
 
 ## Full-archive WM2 job index
 
+With a CUDA-enabled PyTorch build, the census prints the GPU name at startup. It sorts sentences by encoded length and batches up to 768 padded tokens or 128 sentences at a time. This is independent of the 64-job transaction size. In PowerShell, set `$env:JOBLENS_BATCH_TOKENS="512"` before starting to reduce memory use, or use `"0"` for the original 32-sentence batches. On CUDA allocation failure, inference retries a smaller batch down to one sentence. CPU runs keep the original batching by default.
+
 After the initial Tinix setup, run the following in a second terminal from the repository root. Allow the machine to stay awake. The CPU run can take several days. Use one writer only.
 
 ```powershell

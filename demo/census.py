@@ -37,6 +37,10 @@ def main():
         sha = hashlib.file_digest(f, "sha256").hexdigest()
     catalog = SkillCatalog()
     model = PhoBERT(path)
+    if model.device.type == "cuda":
+        import torch
+        budget = os.environ.setdefault("JOBLENS_BATCH_TOKENS", "768")
+        print("CUDA", torch.cuda.get_device_name(), "batch tokens", budget, flush=True)
     model.tok.tokenize = lru_cache(maxsize=100000)(model.tok.tokenize)
     with closing(sqlite3.connect(DB.as_uri()+"?mode=ro", uri=True)) as source, closing(sqlite3.connect(INDEX)) as out:
         out.executescript("""
@@ -100,7 +104,7 @@ def main():
                                 (start+i,uid,d,int(bool(terms)),elapsed/len(jobs),json.dumps(terms,ensure_ascii=False)))
                     out.executemany("INSERT INTO postings VALUES(?,?)", ((term,uid) for term in terms))
             done = start+len(jobs)
-            if done <= 1024 or done % 1024 == 0 or done == len(ids):
+            if done <= first + 4 * STEP or done <= 1024 or done % 1024 == 0 or done == len(ids):
                 print(json.dumps(counts(out)), flush=True)
         print("COMPLETE", flush=True)
 

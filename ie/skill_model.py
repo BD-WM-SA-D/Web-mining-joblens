@@ -6,6 +6,7 @@ huấn luyện (`ie.phobert`), dự đoán nhãn BIO rồi đổi ngược về 
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
@@ -68,7 +69,9 @@ class PhoBERT:
             if key not in first:
                 first[key] = len(uniq)
                 uniq.append(u)
-        uniq_tags = predict(self.model, self.tok, prepare(uniq), self.max_len, self.device)
+        budget = int(os.getenv("JOBLENS_BATCH_TOKENS", "0"))
+        uniq_tags = predict(self.model, self.tok, prepare(uniq), self.max_len, self.device,
+                            batch_tokens=budget)
         tags = [uniq_tags[first[tuple(u["tokens"])]] for u in units]
         for (i, base, toks), t in zip(where, tags, strict=True):
             out[i] += [(base + s, base + e) for s, e in bio_spans(toks, t)]

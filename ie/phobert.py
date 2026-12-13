@@ -127,26 +127,46 @@ def encode(tokenizer, units: list[tuple[str, list[int]]], unit_tags: list[str] |
 # ---------- train / predict ----------
 
 
-def predict(model, tokenizer, rows: list[dict], max_len: int, device, bs: int = 32) -> list[list[str]]:
+def predict(model, tokenizer, rows: list[dict], max_len: int, device, bs: int = 32,
+            batch_tokens: int = 0) -> list[list[str]]:
     import torch
 
     model.eval()
     # Xếp câu theo độ dài để mỗi lô ít phần đệm (padding), tính xong trả về đúng thứ tự cũ. Kết quả không đổi,
     # chỉ bớt phép tính thừa trên token đệm.
-    order = sorted(range(len(rows)), key=lambda i: len(rows[i]["units"]))
-    rows = [rows[i] for i in order]
+    if batch_tokens:
+        encoded = [encode(tokenizer, r["units"], None, max_len) for r in rows]
+        order = sorted(range(len(rows)), key=lambda i: len(encoded[i][0]))
+    else:
+        order = sorted(range(len(rows)), key=lambda i: len(rows[i]["units"]))
     preds = []
-    for s in range(0, len(rows), bs):
-        batch = rows[s : s + bs]
-        enc = [encode(tokenizer, r["units"], None, max_len) for r in batch]
+    s = 0
+    while s < len(rows):
+        if batch_tokens:
+            end = s + 1
+            while (end < min(len(rows), s + 128)
+                   and (end - s + 1) * len(encoded[order[end]][0]) <= batch_tokens):
+                end += 1
+            enc = [encoded[i] for i in order[s:end]]
+        else:
+            end = s + bs
+            enc = [encode(tokenizer, rows[i]["units"], None, max_len) for i in order[s:end]]
+        batch = [rows[i] for i in order[s:end]]
         width = max(len(e[0]) for e in enc)
         ids = torch.full((len(enc), width), tokenizer.pad_token_id)
         mask = torch.zeros((len(enc), width), dtype=torch.long)
         for i, (x, _, _) in enumerate(enc):
             ids[i, : len(x)] = torch.tensor(x)
             mask[i, : len(x)] = 1
-        with torch.inference_mode():
-            logits = model(input_ids=ids.to(device), attention_mask=mask.to(device)).logits.argmax(-1).cpu()
+        try:
+            with torch.inference_mode():
+                logits = model(input_ids=ids.to(device), attention_mask=mask.to(device)).logits.argmax(-1).cpu()
+        except torch.cuda.OutOfMemoryError:
+            if not batch_tokens or len(enc) == 1:
+                raise
+            batch_tokens = width * len(enc) // 2
+            continue
+        s = end
         for i, r in enumerate(batch):
             first = enc[i][2]
             ut = [LABELS[int(logits[i, p])] for p in first] + ["O"] * (len(r["units"]) - len(first))
