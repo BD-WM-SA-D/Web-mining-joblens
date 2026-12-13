@@ -6,7 +6,7 @@ const samples=[['Palette','Canva and CapCut'],['ChartNoAxesCombined','I analyze 
 const actions={}, saved=new Set()
 try{for(const id of JSON.parse(localStorage.getItem('jl.tinix.saved')||'[]'))saved.add(id)}catch{}
 let detected=[],year='',mode='hybrid',outside=0,offset=0
-let stats={},matches=0,jobs=[], labels={}, skills=new Set(), manual=new Set(), wishes=new Set(), query='', ranked=[],  page='home', fromSaved='home', timer, revision=0
+let pool=0,stats={},matches=0,jobs=[], labels={}, skills=new Set(), manual=new Set(), wishes=new Set(), query='', ranked=[],  page='home', fromSaved='home', timer, revision=0
 const job=id=>jobs.find(j=>j.id===id)
 const label=id=>labels[id]||id
 function tell(text){clearTimeout(timer);$('#notice').textContent=text;timer=setTimeout(()=>$('#notice').textContent='',3600)}
@@ -27,7 +27,7 @@ function screen(name,html){
 }
 function openDialog(title,body){
  modal.innerHTML=`<div class="row"><h2 id="dialogtitle">${esc(title)}</h2><button class="icon close" data-action="close" aria-label="Close">${icon('X')}</button></div>${body}`
- modal.showModal();modal.scrollTop=0
+ if(!modal.open)modal.showModal();modal.scrollTop=0
 }
 actions.close=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}}
@@ -116,7 +116,8 @@ async function rank(focus,skip=0){
  try{
  const data=await request('/v1/recommend',{...payload,preferred_benefits:[...wishes]})
  if(id!==revision)return
- offset=skip;outside=data.outside_dictionary;ranked=data.items;matches=data.matches
+ pool=data.pool_size;offset=skip;outside=data.outside_dictionary;ranked=data.items;
+ for(const j of data.jobs)for(const [k,v] of Object.entries(j.surfaces||{}))labels[k]??=v;matches=data.matches
  jobs=[...jobs.filter(j=>saved.has(j.id)&&!data.jobs.some(r=>r.id===j.id)),...data.jobs]
  results()
  if(focus)document.querySelector('[data-id="'+focus+'"]')?.focus({preventScroll:true})
@@ -145,12 +146,13 @@ function results(){
  screen('results',`<button class="text back" data-action="edit">${icon('ArrowLeft')}Edit search</button>
  <h2>Jobs for your skills</h2><p class="sub"><button class="text" data-action="inspect">Inspect skill sources ${icon("Info")}</button></p>
  <div class="hstack">${tagHTML()}<button class="soft" data-action="skills">${icon('Plus')}Skills</button></div>
- <div class="hstack filters"><select id="mode" aria-label="Retrieval"><option value="hybrid">PhoBERT + dictionary</option><option value="dictionary">Skill IDs only</option></select><select id="year" aria-label="Posting year"><option value="">All years</option>${[2026,2025,2024,2023,2022].map(y=>`<option>${y}</option>`).join("")}</select></div>
+ <div class="hstack filters"><select id="mode" aria-label="Retrieval"><option value="hybrid">PhoBERT + dictionary</option><option value="dictionary">Skill IDs only</option><option value="wm2">PhoBERT job index</option></select><select id="year" aria-label="Posting year"><option value="">All years</option>${[2026,2025,2024,2023,2022].map(y=>`<option>${y}</option>`).join("")}</select></div>
+ ${mode==='wm2'?'<p class="sub">PhoBERT index · '+pool.toLocaleString('en-US')+' / '+stats.total.toLocaleString('en-US')+' jobs processed. '+(pool<stats.total?'Partial archive. Counts differ from the full search.':'Full archive.')+'</p>':''}
  <div class="section"><div class="label">Prioritize benefits</div><div class="hstack">${Object.entries(prefs).map(([k,[ic,name]])=>`<button class="chip" data-action="toggle" data-id="${k}" aria-pressed="${wishes.has(k)}">${icon(wishes.has(k)?'Check':ic)}${name}</button>`).join('')}</div></div>
  <div class="line"><strong aria-live="polite">${offset?`${offset+1}–${offset+ranked.length}`:`Top ${ranked.length}`} of ${matches.toLocaleString("en-US")} matches</strong><button class="text" data-action="why">${wishes.size?'Compare rankings':'Ranked by skills'} ${icon('Info')}</button></div>
  ${ranked.map((m,i)=>card(job(m.job_uid),m,i)).join('')||'<div class="empty"><h3>No matches for those skills</h3><p>Try another skill from the Tinix archive.</p><button class="cta" data-action="skills">Browse skills</button></div>'}
  <div class="row">${offset?'<button class="soft" data-action="previous">Previous</button>':''}${offset+50<matches?'<button class="soft" data-action="next">Next 50 →</button>':''}</div>`)
- $('#mode').value=mode;$('#year').value=year
+ $('#mode').querySelector('[value=wm2]').disabled=!stats.has_wm2;$('#mode').value=mode;$('#year').value=year
  $('#mode').onchange=e=>{mode=e.target.value;rank()};$('#year').onchange=e=>{year=e.target.value;rank()}
 }
 actions.edit=()=>{skills=new Set(manual);home();$('textarea').focus()}
@@ -213,6 +215,24 @@ actions.back=()=>fromSaved==='results'?results():home()
 document.onclick=e=>{const btn=e.target.closest('[data-action]');if(btn)actions[btn.dataset.action]?.(btn.dataset.id)}
 $('#new').onclick=()=>home(true)
 $('.brand').onclick=e=>{e.preventDefault();home(true)}
+async function showCoverage(){
+ const refresh=modal.open
+ const c=await request('/coverage'), r=c.progress
+ if(refresh&&!modal.open)return
+ if(!r.n){tell('Run python -m demo.census to build the index.');return}
+ const fmt=n=>n.toLocaleString('en-US')
+ const pct=n=>(100*n/r.n).toFixed(1)+'%'
+ const row=(name,n)=>'<tr><th>'+name+'</th><td>'+fmt(n)+'</td><td>'+pct(n)+'</td></tr>'
+ openDialog('Job coverage',`<p>${c.complete?'Full archive':'In progress · partial results'} · ${fmt(r.n)} of ${fmt(c.total)} postings</p>
+ <progress style="width:100%;accent-color:#b0192c" value="${r.n}" max="${c.total}"></progress>
+ <p>Postings with at least one detected skill, measured on the same ${fmt(r.n)} records.</p>
+ <table><thead><tr><th>Extractor</th><th>Jobs</th><th>Share</th></tr></thead><tbody>
+ ${row('Dictionary',r.dictionary)}${row('PhoBERT',r.phobert)}${row('Either method',r.union)}</tbody></table>
+ <p>PhoBERT covers ${fmt(r.added)} jobs missed by the dictionary. The dictionary alone covers ${fmt(r.lost)} jobs missed by PhoBERT.</p>
+ <p>Slide 6 uses the first 512 postings. Coverage does not measure correctness. The archived TopCV evaluation reports 73.0% strict span F1 across three seeds.</p>
+ <div class="row"><button class="soft" data-action="coverage">Refresh</button><button class="cta" data-action="close">Done</button></div>`)
+}
+actions.coverage=()=>showCoverage().catch(()=>tell('Could not load coverage.'))
 $('#help').onclick=$('#about').onclick=help
 $('#saved').onclick=()=>page==='saved'?actions.back():showSaved()
 async function init(){

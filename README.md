@@ -31,6 +31,8 @@ Trong 606.878 tin gốc có 451.940 tin qua bước làm sạch. Từ điển nh
 
 Nếu cổng 8765 đang bận, sau khi cài thư viện hãy chạy `.\.venv-pho\Scripts\python.exe -m demo --port 8766` và mở [localhost:8766](http://localhost:8766/).
 
+[Tiến độ lập chỉ mục PhoBERT](http://localhost:8765/coverage) · [Cách chạy tiếp và tái lập thí nghiệm](demo/README.md#full-archive-wm2-job-index) · [Giải thích kiến trúc và kết quả](deliverables/defense/architecture-vi.md)
+
 ## Các bài toán
 
 | Bài | Nội dung | Kỹ thuật chính |

@@ -1,0 +1,2029 @@
+{
+  "seed": 4868,
+  "summary": {
+    "scan_ms": 37.551,
+    "index_ms": 9.854,
+    "before_benefit": 0.246,
+    "before_both_skills": 0.97,
+    "after_benefit": 0.98333,
+    "after_both_skills": 0.97,
+    "profiles": 30,
+    "cases": 150,
+    "indexed": 169574,
+    "matching_counts": 30,
+    "changed_sets": 150,
+    "min_candidates": 306
+  },
+  "results": [
+    {
+      "profile": [
+        "joblens:autocad",
+        "joblens:erp"
+      ],
+      "matched": 28772,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "changed": 1
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "changed": 2
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        }
+      },
+      "scan_ms": 37.91985000134446,
+      "index_ms": 16.43279999916558
+    },
+    {
+      "profile": [
+        "joblens:gitlab-ci",
+        "joblens:prometheus"
+      ],
+      "matched": 306,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.5,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 5
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.8,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 2
+        }
+      },
+      "scan_ms": 26.74490000208607,
+      "index_ms": 0.10169999950448982
+    },
+    {
+      "profile": [
+        "joblens:excel",
+        "joblens:word"
+      ],
+      "matched": 63795,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        }
+      },
+      "scan_ms": 63.10015000417479,
+      "index_ms": 53.09389999820269
+    },
+    {
+      "profile": [
+        "joblens:sketchup",
+        "joblens:word"
+      ],
+      "matched": 48346,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.6,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 4
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.6,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 4
+        }
+      },
+      "scan_ms": 52.84449999817298,
+      "index_ms": 33.72579999995651
+    },
+    {
+      "profile": [
+        "joblens:excel",
+        "joblens:power-bi"
+      ],
+      "matched": 62014,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.5,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 5
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.5,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 5
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.7,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 3
+        }
+      },
+      "scan_ms": 57.03475000336766,
+      "index_ms": 36.4495000030729
+    },
+    {
+      "profile": [
+        "joblens:excel",
+        "joblens:tin-hoc-van-phong"
+      ],
+      "matched": 98077,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.5,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 5
+        }
+      },
+      "scan_ms": 79.95315000516712,
+      "index_ms": 72.2226000034425
+    },
+    {
+      "profile": [
+        "joblens:revit",
+        "joblens:sketchup"
+      ],
+      "matched": 7611,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        }
+      },
+      "scan_ms": 29.141199996956857,
+      "index_ms": 5.188900002394803
+    },
+    {
+      "profile": [
+        "joblens:autocad",
+        "joblens:tin-hoc-van-phong"
+      ],
+      "matched": 72613,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.7,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 3
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.5,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 5
+        }
+      },
+      "scan_ms": 64.55044999893289,
+      "index_ms": 53.567250000924105
+    },
+    {
+      "profile": [
+        "joblens:photoshop",
+        "joblens:premiere"
+      ],
+      "matched": 14740,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.5,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 5
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        }
+      },
+      "scan_ms": 34.03400000024703,
+      "index_ms": 8.53129999813973
+    },
+    {
+      "profile": [
+        "joblens:after-effects",
+        "joblens:premiere"
+      ],
+      "matched": 3557,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        }
+      },
+      "scan_ms": 29.09814999657101,
+      "index_ms": 1.3499500018951949
+    },
+    {
+      "profile": [
+        "joblens:capcut",
+        "joblens:premiere"
+      ],
+      "matched": 5024,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        }
+      },
+      "scan_ms": 31.204449998767814,
+      "index_ms": 2.1962999999232125
+    },
+    {
+      "profile": [
+        "joblens:microsoft-office",
+        "joblens:word"
+      ],
+      "matched": 58841,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        }
+      },
+      "scan_ms": 58.095599997614045,
+      "index_ms": 44.571549999091076
+    },
+    {
+      "profile": [
+        "joblens:erp",
+        "joblens:excel"
+      ],
+      "matched": 64500,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        }
+      },
+      "scan_ms": 57.46904999614344,
+      "index_ms": 43.451349996757926
+    },
+    {
+      "profile": [
+        "joblens:canva",
+        "joblens:illustrator"
+      ],
+      "matched": 7838,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        }
+      },
+      "scan_ms": 30.634899998403853,
+      "index_ms": 2.811199999996461
+    },
+    {
+      "profile": [
+        "joblens:autocad",
+        "joblens:revit"
+      ],
+      "matched": 25213,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.6,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 4
+        }
+      },
+      "scan_ms": 40.14564999670256,
+      "index_ms": 15.034200001537101
+    },
+    {
+      "profile": [
+        "joblens:excel",
+        "joblens:photoshop"
+      ],
+      "matched": 74455,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        }
+      },
+      "scan_ms": 64.55165000079433,
+      "index_ms": 46.90475000097649
+    },
+    {
+      "profile": [
+        "joblens:powerpoint",
+        "joblens:word"
+      ],
+      "matched": 45805,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        }
+      },
+      "scan_ms": 39.504750002379296,
+      "index_ms": 26.056249997054692
+    },
+    {
+      "profile": [
+        "joblens:css",
+        "joblens:html"
+      ],
+      "matched": 2195,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.5,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 5
+        }
+      },
+      "scan_ms": 29.105649999110028,
+      "index_ms": 0.8849500009091571
+    },
+    {
+      "profile": [
+        "joblens:phan-tich-du-lieu",
+        "joblens:quan-ly-ngan-sach"
+      ],
+      "matched": 8816,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        }
+      },
+      "scan_ms": 28.82895000220742,
+      "index_ms": 3.813750001427252
+    },
+    {
+      "profile": [
+        "joblens:crm",
+        "joblens:microsoft-office"
+      ],
+      "matched": 22721,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.5,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 5
+        }
+      },
+      "scan_ms": 37.18285000286414,
+      "index_ms": 11.17655000052764
+    },
+    {
+      "profile": [
+        "joblens:illustrator",
+        "joblens:photoshop"
+      ],
+      "matched": 14066,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.5,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 5
+        }
+      },
+      "scan_ms": 32.65385000122478,
+      "index_ms": 7.401750004646601
+    },
+    {
+      "profile": [
+        "joblens:excel",
+        "joblens:powerpoint"
+      ],
+      "matched": 62741,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.6,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 4
+        }
+      },
+      "scan_ms": 55.88435000026948,
+      "index_ms": 41.84574999817414
+    },
+    {
+      "profile": [
+        "joblens:microsoft-office",
+        "joblens:photoshop"
+      ],
+      "matched": 32712,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.8,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 2
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.6,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 4
+        }
+      },
+      "scan_ms": 44.287400000030175,
+      "index_ms": 18.898250000347616
+    },
+    {
+      "profile": [
+        "joblens:agile-scrum",
+        "joblens:unity"
+      ],
+      "matched": 724,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 0.1
+          },
+          "after": {
+            "benefit": 0.9,
+            "both_skills": 0.1
+          },
+          "changed": 8
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 0.1
+          },
+          "after": {
+            "benefit": 0.9,
+            "both_skills": 0.1
+          },
+          "changed": 6
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 0.1
+          },
+          "after": {
+            "benefit": 0.9,
+            "both_skills": 0.1
+          },
+          "changed": 6
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 0.1
+          },
+          "after": {
+            "benefit": 0.9,
+            "both_skills": 0.1
+          },
+          "changed": 7
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.7,
+            "both_skills": 0.1
+          },
+          "after": {
+            "benefit": 0.9,
+            "both_skills": 0.1
+          },
+          "changed": 2
+        }
+      },
+      "scan_ms": 29.87760000178241,
+      "index_ms": 0.19409999731578864
+    },
+    {
+      "profile": [
+        "joblens:css",
+        "joblens:postgresql"
+      ],
+      "matched": 2771,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        }
+      },
+      "scan_ms": 31.65254999839817,
+      "index_ms": 0.802400001703063
+    },
+    {
+      "profile": [
+        "joblens:ai",
+        "joblens:photoshop"
+      ],
+      "matched": 17879,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.5,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 5
+        }
+      },
+      "scan_ms": 39.39139999783947,
+      "index_ms": 8.331199998792727
+    },
+    {
+      "profile": [
+        "joblens:3ds-max",
+        "joblens:revit"
+      ],
+      "matched": 7043,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.6,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 4
+        }
+      },
+      "scan_ms": 28.405150002072332,
+      "index_ms": 2.67580000218004
+    },
+    {
+      "profile": [
+        "joblens:erp",
+        "joblens:microsoft-office"
+      ],
+      "matched": 23401,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.2,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 8
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.5,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 5
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.5,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 5
+        }
+      },
+      "scan_ms": 35.976700000901474,
+      "index_ms": 12.261349998880178
+    },
+    {
+      "profile": [
+        "joblens:google-sheets",
+        "joblens:microsoft-office"
+      ],
+      "matched": 20654,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 10
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.3,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 7
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.4,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.5,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 5
+        }
+      },
+      "scan_ms": 38.13070000251173,
+      "index_ms": 8.492850000038743
+    },
+    {
+      "profile": [
+        "joblens:c",
+        "joblens:crm"
+      ],
+      "matched": 10704,
+      "equal": true,
+      "cases": {
+        "can_bang_cuoc_song": {
+          "before": {
+            "benefit": 0.0,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 0.6,
+            "both_skills": 1.0
+          },
+          "changed": 6
+        },
+        "thiet_bi": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "thang_tien": {
+          "before": {
+            "benefit": 0.7,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 3
+        },
+        "phu_cap": {
+          "before": {
+            "benefit": 0.1,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 9
+        },
+        "dao_tao": {
+          "before": {
+            "benefit": 0.6,
+            "both_skills": 1.0
+          },
+          "after": {
+            "benefit": 1.0,
+            "both_skills": 1.0
+          },
+          "changed": 4
+        }
+      },
+      "scan_ms": 31.402250002429355,
+      "index_ms": 3.9978499989956617
+    }
+  ]
+}

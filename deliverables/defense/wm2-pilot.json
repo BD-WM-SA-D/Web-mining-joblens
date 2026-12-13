@@ -1,0 +1,15 @@
+{
+  "pilot": {
+    "n": 512,
+    "dictionary": 199,
+    "phobert": 369,
+    "both": 194,
+    "added": 175,
+    "lost": 5,
+    "union": 374,
+    "seconds": 205.86
+  },
+  "seed": 4868,
+  "sha256": "5a48cbca7fb559b7e9ee9164798949c4c564f3745b65f6638fdf11fb3931a190",
+  "total": 451940
+}

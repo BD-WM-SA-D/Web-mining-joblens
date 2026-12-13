@@ -65,3 +65,24 @@ For m shared skills among n identified job skills, the raw score is `m + 0.1 × 
 Only saved IDs persist in the browser. No sign-in, cloud inference or external API keys are required. Local assets include Inter and Lucide with licenses in static/. The telescope is an AI-generated illustration.
 
 Source: Tinix AI, Vietnamese Job Descriptions, Le et al., CareerPathKG, EACL 2026 Industry Track. [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Non-commercial educational use. Records are normalized, deduplicated and masked, with derived skill and benefit annotations.
+
+## Full-archive WM2 job index
+
+After the initial Tinix setup, run the following in a second terminal from the repository root. Allow the machine to stay awake. The CPU run can take several days. Use one writer only.
+
+```powershell
+.\.venv-pho\Scripts\python.exe -u -m demo.census
+.\.venv-pho\Scripts\python.exe -m demo.finish
+```
+
+The job shuffles sorted IDs with seed 4868, examines the title, duties and requirements using the project's WM2 sentence filters, and commits every 64 jobs. Repeating the command resumes from the last committed batch. Identical sentences share cached predictions. SQLite stores new term-to-job posting lists in `data/tinix/wm2.sqlite`. Keep the original archive, tokenizer and checkpoint fixed. Do not replace the data or run two writers during the build.
+
+Click **Job coverage** in the footer or open [/coverage](http://localhost:8765/coverage). Both extractors use the same processed IDs. The fixed first 512 records reproduce the pilot on slide 6. Choose **PhoBERT job index** in the results to search neural postings only. Reload the page if indexing began after you opened it. During the rebuild, this option sees only committed postings. Default search and the other two modes retain their full pools. The default score denominator counts indexed IDs plus extra query phrases. WM2 mode uses all distinct extracted terms on the job.
+
+A separate process can run `python -m demo.finish --wait` in the activated environment. After the index passes integrity and count checks, it writes `deliverables/slides/JobLens-HUST-full.pptx` and `deliverables/defense/wm2-full.json` locally. The full deck replaces slide 6 in a copy and preserves the original pilot deck. No automatic publication to GitHub.
+
+## Evidence behind the architecture
+
+- [Design choices, limitations and defense questions in Vietnamese](../deliverables/defense/architecture-vi.md).
+- Run `python -m demo.intervals` to reproduce 95% intervals using the committed [paired pilot](../deliverables/defense/wm2-pilot.json) and [timing and rank results](../deliverables/defense/architecture-ablation.json).
+- Run `python -m demo.benchmark` to measure your own machine. Timings vary. This writes a separate local JSON under data/tinix and does not replace the published run.

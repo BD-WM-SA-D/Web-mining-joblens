@@ -13,6 +13,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from demo.coverage import snapshot, model_candidates, INDEX
 from demo.jobs import DB, build
 from demo.engine import configure, extract, phrase
 from demo.search import TEXT, build_text, lookup
@@ -54,7 +55,7 @@ def create_app():
     class Search(mining.RecommendRequest):
         year: int | None = Field(default=None, ge=2022, le=2026)
         offset: int = Field(default=0, ge=0, le=500000)
-        mode: str = Field(default="hybrid", pattern="^(hybrid|dictionary)$")
+        mode: str = Field(default="hybrid", pattern="^(hybrid|dictionary|wm2)$")
 
     inverted = defaultdict(set)
     lengths, perks, years = {}, {}, {}
@@ -81,9 +82,13 @@ def create_app():
         return {"snapshot": "tinix", "total": total, "searchable": len(lengths), "full_text": len(years), "model": chosen.name,
                 "weights_sha256": fingerprint}
 
+    @app.get("/coverage")
+    def coverage():
+        return snapshot(fingerprint, total) or {"total":total,"progress":{"n":0}}
+
     @app.get("/demo-data")
     def data():
-        return {**health(), "labels": labels}
+        return {**health(), "labels": labels, "has_wm2": INDEX.exists() and bool(snapshot(fingerprint, total))}
 
     @app.post("/saved")
     def saved(ids: list[str]):
@@ -96,7 +101,12 @@ def create_app():
         hits = defaultdict(int)
         phrases = {}
         extra = defaultdict(int)
-        for key in profile:
+        pool_size = total
+        model_terms = {}
+        sizes = lengths
+        if req.mode == "wm2":
+            hits, sizes, model_terms, pool_size = model_candidates(profile, req.year, years, fingerprint, total)
+        for key in (profile if req.mode != "wm2" else ()):
             term = phrase(key)
             if term and req.mode == "hybrid":
                 phrases[key] = lookup(term)
@@ -106,7 +116,7 @@ def create_app():
                 hits[uid] += 1
                 if term:
                     extra[uid] += 1
-        base = {uid: m + m / (lengths.get(uid, 0) + extra.get(uid, 0)) / 10 for uid, m in hits.items()}
+        base = {uid: m + m / (sizes.get(uid, 0) + extra.get(uid, 0)) / 10 for uid, m in hits.items()}
         scores = rerank(base, wishes, perks)
 
         def order(values):
@@ -118,6 +128,9 @@ def create_app():
         items = []
         for j in jobs:
             uid = j["id"]
+            if req.mode == "wm2":
+                j["skills"] = sorted(model_terms[uid])
+                j["surfaces"] = model_terms[uid]
             j["skills"].extend(key for key, ids in phrases.items() if uid in ids)
             skills = set(j["skills"])
             items.append(dict(job_uid=uid, score=scores[uid], original_rank=positions[uid],
@@ -126,7 +139,7 @@ def create_app():
                               missing_skill_ids=sorted(skills - profile),
                               matched_benefits=[dict(benefit_group=w, evidence=j["benefits"][w])
                                                 for w in wishes if w in j["benefits"]]))
-        return {"items": items, "jobs": jobs, "matches": len(base), "outside_dictionary": sum(u not in lengths for u in base)}
+        return {"pool_size": pool_size, "items": items, "jobs": jobs, "matches": len(base), "outside_dictionary": sum(u not in lengths for u in base)}
 
     app.mount("/", StaticFiles(directory=ROOT / "static", html=True), name="demo")
     return app
